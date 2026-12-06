@@ -1,0 +1,17 @@
+# AUTH-06_patch_no_auth
+Time: 2026-12-05T11:50:34+05:30  |  Response time: 813 ms
+
+> PATCH https://restful-booker.herokuapp.com/booking/5072
+> Accept: application/json
+> Content-Type: application/json
+
+{"firstname": "Hacked"}
+
+< HTTP 403
+< Content-Type: text/plain; charset=utf-8
+< Content-Length: 9
+< X-Powered-By: Express
+< Etag: W/"9-PatfYBLj4Um1qTm5zrukoLhNyPU"
+< Via: 1.1 heroku-router
+
+Forbidden

@@ -1,0 +1,285 @@
+{
+  "net": [
+    {
+      "m": "GET",
+      "url": "https://automationintesting.online/admin",
+      "s": 200,
+      "req": null,
+      "res": "<!DOCTYPE html><html lang=\"en\" id=\"root\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/3iyp5eok0_7wc.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/sta"
+    },
+    {
+      "m": "POST",
+      "url": "https://automationintesting.online/ui-api/auth/login",
+      "s": 401,
+      "req": "{\"username\":\"admin\",\"password\":\"wrong-pass-123\"}",
+      "res": "{\"error\":\"Invalid credentials\"}"
+    },
+    {
+      "m": "POST",
+      "url": "https://automationintesting.online/ui-api/auth/login",
+      "s": 401,
+      "req": "{\"username\":\"\",\"password\":\"\"}",
+      "res": "{\"error\":\"Invalid credentials\"}"
+    },
+    {
+      "m": "POST",
+      "url": "https://automationintesting.online/ui-api/auth/logout",
+      "s": 500,
+      "req": null,
+      "res": ""
+    },
+    {
+      "m": "GET",
+      "url": "https://automationintesting.online/ui-api/branding",
+      "s": 200,
+      "req": null,
+      "res": "{\"address\":{\"county\":\"Dilbery\",\"line1\":\"Shady Meadows B&B\",\"line2\":\"Shadows valley\",\"postCode\":\"N1 1AA\",\"postTown\":\"Newingtonfordburyshire\"},\"contact\":{\"email\":\"fake@fakeemail.com\",\"name\":\"Shady Meadows B&B\",\"phone\":\"012345678901\"},\"description\":\"Welcome to Shady Meadows, a delightful Bed & Breakfas"
+    },
+    {
+      "m": "GET",
+      "url": "https://automationintesting.online/ui-api/room",
+      "s": 200,
+      "req": null,
+      "res": "{\"rooms\":[{\"accessible\":true,\"description\":\"Aenean porttitor mauris sit amet lacinia molestie. In posuere accumsan aliquet. Maecenas sit amet nisl massa. Interdum et malesuada fames ac ante.\",\"features\":[\"TV\",\"WiFi\",\"Safe\"],\"image\":\"/images/room1.jpg\",\"roomName\":\"101\",\"roomPrice\":100,\"roomid\":1,\"typ"
+    },
+    {
+      "m": "GET",
+      "url": "https://automationintesting.online/admin/rooms",
+      "s": 200,
+      "req": null,
+      "res": "<!DOCTYPE html><html lang=\"en\" id=\"root\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/3iyp5eok0_7wc.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/sta"
+    },
+    {
+      "m": "GET",
+      "url": "https://automationintesting.online/admin?_rsc=Q64T-fP8-XTiF4Hy",
+      "s": 200,
+      "req": null,
+      "res": "1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/3l36s7nkhv-t5.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n5:I[79520,[\"$2\"],\"\"]\n7:\"ClientSegmentRoot\"\n8:I[92825,[\"$2\"],\"$7\"]\n9:\"/_next/static/chunks/0uc5u9mbhahqo.js\"\na:I[88760,[\"$2\",\"$9\"],\"default\"]\nd:I[47257,[\"$2\"],\"ClientPageRoot\"]\ne:\"/_"
+    },
+    {
+      "m": "GET",
+      "url": "https://automationintesting.online/admin/room/1",
+      "s": 200,
+      "req": null,
+      "res": "<!DOCTYPE html><html lang=\"en\" id=\"root\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/3iyp5eok0_7wc.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/sta"
+    },
+    {
+      "m": "GET",
+      "url": "https://automationintesting.online/admin?_rsc=qPE8YEbdH7jaIxAF",
+      "s": 200,
+      "req": null,
+      "res": "1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/3l36s7nkhv-t5.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n5:I[79520,[\"$2\"],\"\"]\n7:\"ClientSegmentRoot\"\n8:I[92825,[\"$2\"],\"$7\"]\n9:\"/_next/static/chunks/0uc5u9mbhahqo.js\"\na:I[88760,[\"$2\",\"$9\"],\"default\"]\nd:I[47257,[\"$2\"],\"ClientPageRoot\"]\ne:\"/_"
+    },
+    {
+      "m": "GET",
+      "url": "https://automationintesting.online/admin/messages",
+      "s": 404,
+      "req": null,
+      "res": "<!DOCTYPE html><html lang=\"en\" id=\"root\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/3iyp5eok0_7wc.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/sta"
+    },
+    {
+      "m": "GET",
+      "url": "https://automationintesting.online/admin/report",
+      "s": 200,
+      "req": null,
+      "res": "<!DOCTYPE html><html lang=\"en\" id=\"root\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/3iyp5eok0_7wc.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/sta"
+    },
+    {
+      "m": "GET",
+      "url": "https://automationintesting.online/admin?_rsc=nl7__9qjY0OhRIk5",
+      "s": 200,
+      "req": null,
+      "res": "1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/3l36s7nkhv-t5.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n5:I[79520,[\"$2\"],\"\"]\n7:\"ClientSegmentRoot\"\n8:I[92825,[\"$2\"],\"$7\"]\n9:\"/_next/static/chunks/0uc5u9mbhahqo.js\"\na:I[88760,[\"$2\",\"$9\"],\"default\"]\nd:I[47257,[\"$2\"],\"ClientPageRoot\"]\ne:\"/_"
+    },
+    {
+      "m": "GET",
+      "url": "https://automationintesting.online/admin/branding",
+      "s": 200,
+      "req": null,
+      "res": "<!DOCTYPE html><html lang=\"en\" id=\"root\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/3iyp5eok0_7wc.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/sta"
+    },
+    {
+      "m": "GET",
+      "url": "https://automationintesting.online/admin?_rsc=Gf5uutZBGDZUtWRJ",
+      "s": 200,
+      "req": null,
+      "res": "1:\"$Sreact.fragment\"\n2:\"/_next/static/chunks/3l36s7nkhv-t5.js\"\n3:I[39756,[\"$2\"],\"default\"]\n4:I[37457,[\"$2\"],\"default\"]\n5:I[79520,[\"$2\"],\"\"]\n7:\"ClientSegmentRoot\"\n8:I[92825,[\"$2\"],\"$7\"]\n9:\"/_next/static/chunks/0uc5u9mbhahqo.js\"\na:I[88760,[\"$2\",\"$9\"],\"default\"]\nd:I[47257,[\"$2\"],\"ClientPageRoot\"]\ne:\"/_"
+    },
+    {
+      "m": "GET",
+      "url": "https://automationintesting.online/admin/messages",
+      "s": 404,
+      "req": null,
+      "res": "<!DOCTYPE html><html lang=\"en\" id=\"root\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/3iyp5eok0_7wc.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/sta"
+    },
+    {
+      "m": "POST",
+      "url": "https://automationintesting.online/api/auth/login",
+      "s": 403,
+      "req": "{\"username\":\"admin\",\"password\":\"wrong-pass-123\"}",
+      "res": ""
+    },
+    {
+      "m": "POST",
+      "url": "https://automationintesting.online/api/auth/login",
+      "s": 403,
+      "req": "{}",
+      "res": ""
+    },
+    {
+      "m": "POST",
+      "url": "https://automationintesting.online/api/auth/validate",
+      "s": 403,
+      "req": "{}",
+      "res": ""
+    },
+    {
+      "m": "POST",
+      "url": "https://automationintesting.online/api/auth/validate",
+      "s": 403,
+      "req": "{\"token\":\"abc123notreal\"}",
+      "res": ""
+    },
+    {
+      "m": "POST",
+      "url": "https://automationintesting.online/api/room",
+      "s": 403,
+      "req": "{\"roomName\":\"QA999-noauth\",\"type\":\"Single\",\"accessible\":false,\"roomPrice\":100,\"features\":[]}",
+      "res": ""
+    },
+    {
+      "m": "DELETE",
+      "url": "https://automationintesting.online/api/room/999999",
+      "s": 403,
+      "req": null,
+      "res": ""
+    },
+    {
+      "m": "GET",
+      "url": "https://automationintesting.online/api/booking?roomid=1",
+      "s": 403,
+      "req": null,
+      "res": ""
+    },
+    {
+      "m": "GET",
+      "url": "https://automationintesting.online/api/booking/1",
+      "s": 403,
+      "req": null,
+      "res": ""
+    },
+    {
+      "m": "PUT",
+      "url": "https://automationintesting.online/api/message/999999/read",
+      "s": 403,
+      "req": null,
+      "res": ""
+    }
+  ],
+  "loginLabels": [
+    {
+      "text": "Username",
+      "for": "username",
+      "hasControl": true
+    },
+    {
+      "text": "Password",
+      "for": "password",
+      "hasControl": true
+    }
+  ],
+  "wrongLogin": {
+    "url": "https://automationintesting.online/admin",
+    "alerts": [
+      "Invalid credentials",
+      ""
+    ],
+    "usernameKept": "admin",
+    "passwordKept": "wrong-pass-123",
+    "invalidClass": "form-control mt-2"
+  },
+  "emptyLogin": {
+    "alerts": [
+      "Invalid credentials",
+      ""
+    ],
+    "cls": "form-control mt-2"
+  },
+  "afterLogoutClick": "https://automationintesting.online/",
+  "deepLinks": {
+    "/admin/rooms": {
+      "status": 200,
+      "finalUrl": "https://automationintesting.online/admin",
+      "hasLoginForm": true,
+      "text": "Restful Booker Platform Demo Front Page Logout Login Username Password Login"
+    },
+    "/admin/room/1": {
+      "status": 200,
+      "finalUrl": "https://automationintesting.online/admin",
+      "hasLoginForm": true,
+      "text": "Restful Booker Platform Demo Front Page Logout Login Username Password Login"
+    },
+    "/admin/messages": {
+      "status": 404,
+      "finalUrl": "https://automationintesting.online/admin/messages",
+      "hasLoginForm": false,
+      "text": "404 This page could not be found."
+    },
+    "/admin/report": {
+      "status": 200,
+      "finalUrl": "https://automationintesting.online/admin",
+      "hasLoginForm": true,
+      "text": "Restful Booker Platform Demo Front Page Logout Login Username Password Login"
+    },
+    "/admin/branding": {
+      "status": 200,
+      "finalUrl": "https://automationintesting.online/admin",
+      "hasLoginForm": true,
+      "text": "Restful Booker Platform Demo Front Page Logout Login Username Password Login"
+    }
+  },
+  "authApi": {
+    "loginWrong": {
+      "s": 403,
+      "t": ""
+    },
+    "loginEmpty": {
+      "s": 403,
+      "t": ""
+    },
+    "validateNoToken": {
+      "s": 403,
+      "t": ""
+    },
+    "validateFakeToken": {
+      "s": 403,
+      "t": ""
+    },
+    "roomCreateNoAuth": {
+      "s": 403,
+      "t": ""
+    },
+    "roomDeleteNoAuth_missingId": {
+      "s": 403,
+      "t": ""
+    },
+    "brandingPut_skipped": "not attempted (would overwrite shared branding if unprotected)",
+    "bookingListNoAuth": {
+      "s": 403,
+      "t": ""
+    },
+    "bookingDetailNoAuth": {
+      "s": 403,
+      "t": ""
+    },
+    "messageReadNoAuth_missingId": {
+      "s": 403,
+      "t": ""
+    },
+    "messageDeleteNoAuth_skipped": "not attempted on purpose (would delete shared data if unprotected)",
+    "messageCount": {
+      "s": 200,
+      "t": "{\"count\":25}"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+# API-14_ping
+Time: 2026-12-05T11:50:37+05:30  |  Response time: 850 ms
+
+> GET https://restful-booker.herokuapp.com/ping
+
+< HTTP 201
+< Content-Type: text/plain; charset=utf-8
+< Content-Length: 7
+< X-Powered-By: Express
+< Etag: W/"7-rM9AyJuqT6iOan/xHh+AW+7K/T8"
+< Via: 1.1 heroku-router
+
+Created

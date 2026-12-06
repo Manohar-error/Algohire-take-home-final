@@ -1,0 +1,13 @@
+# AUTH-07_delete_no_auth
+Time: 2026-12-05T11:50:35+05:30  |  Response time: 834 ms
+
+> DELETE https://restful-booker.herokuapp.com/booking/5072
+
+< HTTP 403
+< Content-Type: text/plain; charset=utf-8
+< Content-Length: 9
+< X-Powered-By: Express
+< Etag: W/"9-PatfYBLj4Um1qTm5zrukoLhNyPU"
+< Via: 1.1 heroku-router
+
+Forbidden

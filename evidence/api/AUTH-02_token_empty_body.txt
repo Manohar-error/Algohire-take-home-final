@@ -1,0 +1,17 @@
+# AUTH-02_token_empty_body
+Time: 2026-12-05T11:50:31+05:30  |  Response time: 829 ms
+
+> POST https://restful-booker.herokuapp.com/auth
+> Accept: application/json
+> Content-Type: application/json
+
+{}
+
+< HTTP 200
+< Content-Type: application/json; charset=utf-8
+< Content-Length: 28
+< X-Powered-By: Express
+< Etag: W/"1c-J3EiwfZwVQjKTKvpvazUfTni8fI"
+< Via: 1.1 heroku-router
+
+{"reason":"Bad credentials"}

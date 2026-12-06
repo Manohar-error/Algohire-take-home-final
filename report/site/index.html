@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QA Assessment Report: Shady Meadows B&amp;B, Restful-booker API and booking data</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">QA</span>Assessment report</div>
+  <nav class="topnav"><a href="#part1">Product</a><a href="#part2">Exploratory</a><a href="#part4">API</a><a href="#part5">SQL</a><a href="#part6">Bugs</a><a href="#part7">Strategy</a></nav>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="search">&#9906;&nbsp; Search report</div>
+  <div class="navgroup"><h4>Start here</h4><a href="#overview">Overview and scope</a><a href="#env">Environment</a><a href="#top">Top findings</a></div>
+  <div class="navgroup"><h4>Part 1 Product</h4><a href="#users">Users</a><a href="#flows">Core flows</a><a href="#risks">Top 5 risks</a><a href="#questions">Assumptions and questions</a></div>
+  <div class="navgroup"><h4>Part 2 Exploratory</h4><a href="#s1">S1 Guest tour</a><a href="#s2">S2 Admin area</a><a href="#s3">S3 Screen vs API</a></div>
+  <div class="navgroup"><h4>Part 3 Test cases</h4><a href="#part3">Summary</a></div>
+  <div class="navgroup"><h4>Part 4 API</h4><a href="#collection">Collection</a><a href="#chain">Chained flow</a><a href="#auth">Authentication</a><a href="#docdiff">Doc differences</a><a href="#compare">Website vs its API</a></div>
+  <div class="navgroup"><h4>Part 5 SQL</h4><a href="#part5">Findings</a><a href="#bug-data">Data bug report</a></div>
+  <div class="navgroup"><h4>Part 6 Bugs</h4><a href="#bugtable">Bug list</a><a href="#BUG-01">Detailed reports</a></div>
+  <div class="navgroup"><h4>Part 7 Strategy</h4><a href="#pyramid">Pyramid</a><a href="#suites">Suites and checklist</a><a href="#data">Data and flakiness</a><a href="#metrics">Metrics</a><a href="#improve">Improvements</a></div>
+</aside>
+
+<main>
+<div class="crumbs">Home <span>&rsaquo;</span> QA Engineer take-home <span>&rsaquo;</span> Report</div>
+<h1 id="overview">Testing Shady Meadows B&amp;B</h1>
+<p class="lede">Website, its own API, the public Restful-booker API and a small booking database. What I tested, what broke, how I proved it, and what I would do next.</p>
+<div class="pills"><span class="pill">5 December 2026</span><span class="pill">Live environments</span><span class="pill">41 test cases</span><span class="pill">34 API requests</span><span class="pill">17 bugs reported</span><span class="pill">18 data problems</span></div>
+
+<h3>Scope</h3>
+<ul>
+  <li><b>Website:</b> the live site at automationintesting.online (restful-booker-platform v2.2), public pages and admin area. I did not run a local copy.</li>
+  <li><b>Website API:</b> the calls the site makes (<code>/ui-api/*</code>) and the same services under <code>/api/*</code>, watched in the browser and replayed.</li>
+  <li><b>Restful-booker API:</b> restful-booker.herokuapp.com, compared against its own docs at <code>/apidoc</code>.</li>
+  <li><b>Data:</b> the dataset from the brief on PostgreSQL 16.</li>
+  <li><b>Not in scope, on purpose:</b> load testing, security attacks or anything that could break the shared environment for others. When a check could have deleted or overwritten shared data if the endpoint turned out to be open, I aimed it at an id that does not exist or skipped it, and I say so where it applies.</li>
+</ul>
+
+<h3 id="env">Environment</h3>
+<table>
+  <tr><th>Item</th><th>Value</th></tr>
+  <tr><td>Device / OS</td><td>Dell laptop, Windows 11 (3 tests passed, 28/28 API assertions).</td></tr>
+  <tr><td>Browsers</td><td>Chromium 131 driven by Playwright 1.49.1 (desktop 1440x900 and mobile 375x812), plus a browser for manual checks</td></tr>
+  <tr><td>API tools</td><td>Postman collection run with Newman 6.2.3, curl 8.7.1, small Python capture script</td></tr>
+  <tr><td>Database</td><td>PostgreSQL 16.16 (local)</td></tr>
+  <tr><td>Date and time</td><td>5 December 2026, roughly 11:40 to 12:30 IST (UTC+5:30). Each evidence file carries its own timestamp.</td></tr>
+  <tr><td>Test data</td><td>Made-up names only (Testy Mcqaface, Setup Guestone and similar), <code>@example.test</code> emails, <code>0700000000x</code> phone numbers, stays in 2027 to 2030 so they never block real near-term dates.</td></tr>
+</table>
+
+<h3 id="top">Top findings in one minute</h3>
+<ol>
+  <li><b>The availability search lies.</b> A room booked 10 to 15 August is still offered for 12 to 13 August. The guest fills in the form, the booking fails, and the whole page crashes to "This page couldn't load". (BUG-01, BUG-02)</li>
+  <li><b>Guest messages are readable by anyone.</b> <code>GET /api/message/1</code> returns name, email, phone and the message with no login, while bookings on the same site are correctly protected. (BUG-04)</li>
+  <li><b>The website API trusts the browser too much.</b> It accepts a booking for room 99999, bookings in 2025, and a guest setting <code>depositpaid: true</code> on their own booking. (BUG-06)</li>
+  <li><b>Rooms 4 and 5 never appear on the public site.</b> The API returns five rooms, the home page always renders the first three. (BUG-05)</li>
+  <li><b>In the data, room 101 is double booked for two nights and the second guest was charged twice.</b> (BUG-12)</li>
+</ol>
+
+<!-- ================= PART 1 ================= -->
+<section class="part" id="part1">
+<h2>Part 1: Product brief</h2>
+<p>Shady Meadows is a small bed and breakfast site. Guests look at rooms, check dates, book and send messages. The owner logs into an admin area to manage rooms, bookings, messages and the site's branding. Prices are shown per night, and the booking page adds a cleaning fee and a service fee on top.</p>
+
+<h3 id="users">Who uses it</h3>
+<div class="grid2">
+  <div class="card"><h4>Guest planning a stay</h4>Wants to see what rooms exist, whether they are free on their dates, what it will cost in total, and to book without phoning anyone. Mostly on a phone. Cares about a clear confirmation they can trust.</div>
+  <div class="card"><h4>Owner / admin</h4>Runs the place. Adds and edits rooms and prices, sees who is arriving, fixes or cancels bookings, answers messages, and updates the contact details and description on the public site. Needs the admin view and the public site to agree.</div>
+  <div class="card"><h4>Enquirer</h4>Not ready to book. Has a question (parking, pets, late check-in, refund) and uses the contact form. Needs to know the message was received and get a reply.</div>
+  <div class="card"><h4>Guest with access needs</h4>Uses a screen reader, keyboard only or large text, or needs an accessible room. Needs labelled forms and a reliable "accessible" flag on rooms. Algohire builds for government programmes, so I treat this user as core, not optional.</div>
+</div>
+
+<h3 id="flows">Core flows</h3>
+<div class="lane"><b>Guest: browse and book</b>
+<div class="flow"><span class="step">Home</span><span class="arrow">&rarr;</span><span class="step">Our Rooms cards</span><span class="arrow">&rarr;</span><span class="step">Check Availability (dates)</span><span class="arrow">&rarr;</span><span class="step api">GET /room?checkin&amp;checkout</span><span class="arrow">&rarr;</span><span class="step">Book now</span><span class="arrow">&rarr;</span><span class="step">Room page, calendar, price summary</span><span class="arrow">&rarr;</span><span class="step">Reserve Now, guest details</span><span class="arrow">&rarr;</span><span class="step api">POST /booking</span><span class="arrow">&rarr;</span><span class="step">Booking Confirmed</span></div></div>
+<div class="lane"><b>Guest: contact the owner</b>
+<div class="flow"><span class="step">Contact section</span><span class="arrow">&rarr;</span><span class="step">Name, email, phone, subject, message</span><span class="arrow">&rarr;</span><span class="step api">POST /message</span><span class="arrow">&rarr;</span><span class="step">Thank you</span><span class="arrow">&rarr;</span><span class="step">Owner inbox (unread count)</span></div></div>
+<div class="lane"><b>Owner: admin area</b>
+<div class="flow"><span class="step">/admin login</span><span class="arrow">&rarr;</span><span class="step api">POST /auth/login sets token cookie</span><span class="arrow">&rarr;</span><span class="step">Rooms: create, edit, delete</span><span class="arrow">&rarr;</span><span class="step">Room page: its bookings, edit, cancel</span><span class="arrow">&rarr;</span><span class="step">Messages: read, delete</span><span class="arrow">&rarr;</span><span class="step">Branding</span><span class="arrow">&rarr;</span><span class="step">Report calendar</span></div></div>
+<p class="muted">Blue boxes are API calls I watched in DevTools. A public booking with email and phone also creates a "You have a new booking!" message for the owner.</p>
+
+<h3 id="risks">Where a bug would hurt most (ranked)</h3>
+<table>
+<tr><th>#</th><th>Risk</th><th>Why it ranks here</th><th>What I found</th></tr>
+<tr><td>1</td><td>Wrong availability or double booking</td><td>Two guests turning up for one room, or a guest told "available" then refused, is the worst thing a B&amp;B can do. It costs money, a refund and a review.</td><td>Search offers booked rooms (BUG-01). Back-to-back stays wrongly refused (BUG-03). Room 101 double booked in the data (BUG-12).</td></tr>
+<tr><td>2</td><td>Guest personal data exposed</td><td>Names, emails, phone numbers and free text (often about health, kids, refunds). A legal and trust problem, and the kind of issue a government client will not accept.</td><td>Messages readable without login (BUG-04).</td></tr>
+<tr><td>3</td><td>Money state wrong (price, deposit, payment)</td><td>If the system says a deposit was paid when it was not, the owner loses money or chases guests. If price only exists in the browser, the owner cannot trust totals.</td><td>Guest can set depositpaid true (BUG-06). Fees exist only in the page. Duplicate charge and overpayment in the data.</td></tr>
+<tr><td>4</td><td>Booking fails with no way to recover</td><td>Every failed booking that just crashes is a lost sale, and the guest probably tries a competitor.</td><td>Page crash on 409 (BUG-02). Raw error text (BUG-07).</td></tr>
+<tr><td>5</td><td>Admin changes not reaching guests</td><td>The owner believes a room is on sale when guests cannot see it. Quiet revenue loss, hard to notice.</td><td>Only 3 of 5 rooms shown publicly (BUG-05).</td></tr>
+</table>
+
+<h3 id="questions">Assumptions</h3>
+<ul>
+  <li>Checkout day is free for the next guest (normal hotel practice, and the site says check-out by 11:00 and check-in from 15:00).</li>
+  <li>A booking must have at least one night, must be in the future, and must point at a room that exists.</li>
+  <li>The deposit flag should only change when a real payment succeeds, never because the browser said so.</li>
+  <li>Messages contain personal data and are for the owner only.</li>
+  <li>Prices are in GBP and the £25 cleaning and £15 service fees apply to every stay.</li>
+  <li>Because the site is shared and resets, any odd data I saw might come from another tester. I only report what I could reproduce with data I created myself.</li>
+</ul>
+<h3>Questions for the product owner</h3>
+<ol>
+  <li>Are the cleaning and service fees real charges? They are not sent to the API, so where is the final price stored?</li>
+  <li>How many guests can each room take? The page says 2 for every room, including Single and Family.</li>
+  <li>Should guests be able to book without email or phone? The form says yes in practice, the owner then gets no notification.</li>
+  <li>What is the maximum stay and how far ahead can people book? Nothing stops a booking in 2030 or in 2025.</li>
+  <li>How should the home page behave with more than three rooms? Paging, a "see all rooms" link, or all rooms?</li>
+  <li>Who should be able to see messages, and how long do we keep them?</li>
+  <li>What should a guest see when their dates are taken between search and booking?</li>
+</ol>
+</section>
+
+<!-- ================= PART 2 ================= -->
+<section class="part" id="part2">
+<h2>Part 2: Exploratory testing</h2>
+<p>Three charters, each time-boxed to 45 minutes, on 5 December 2026. I used Playwright scripts as a notebook: they drove the browser, logged every API call like the DevTools Network tab, and took screenshots, so each observation below has a file behind it.</p>
+
+<h3 id="s1">Session 1: Guest tour</h3>
+<table>
+<tr><th style="width:170px">Charter</th><td>Explore the public site as a first-time guest on desktop and phone, using the contact form and booking form, to find friction, unclear feedback and accessibility gaps.</td></tr>
+<tr><th>Heuristic</th><td>Tours (the "guidebook" tour of every public feature, then the "back alley" tour of empty and error states), plus boundary values on the contact form.</td></tr>
+<tr><th>What I tried</th><td>Home page on desktop and at 375px. Empty contact form. Contact form one character under each minimum (subject 4, message 19, phone 10), then exactly at the minimum with <code>&lt;b&gt;</code> and quotes in the text. Double-click on Reserve Now. Tab order. axe-core scan (WCAG 2 A and AA) on home and reservation pages. Page load timings.</td></tr>
+<tr><th>What I saw</th><td>Mobile layout holds up (no horizontal scroll). Contact limits are enforced correctly and messages name the field. Load is quick (TTFB 361 ms, DOM ready 657 ms, 288 KB). Double-click sends two booking requests; the second gets 409 so no harm done, but the button is never disabled. axe found unlabeled date inputs and message box (critical), three icon-only social links with no name, and low-contrast footer links.</td></tr>
+<tr><th>Surprises</th><td>At 11:46 the room list API returned <code>{"rooms":[]}</code> during a reset and the home page showed the "Our Rooms" heading with nothing under it, no message at all. Contact errors arrive in a different order each time. The booking form uses <code>type="text"</code> for email and phone while the contact form uses proper <code>email</code> and <code>tel</code> types.</td></tr>
+<tr><th>Bugs and questions</th><td>BUG-07, BUG-13, BUG-14, TC-UI-02 (empty state), TC-NE-05 (double click). Question: is the contact phone really required? Many guests would rather not give one.</td></tr>
+<tr><th>Covered / skipped</th><td>Covered: every public section, contact form, booking form, mobile, keyboard, automated a11y. Skipped: screen reader walkthrough with VoiceOver (would be my next session), Safari and Firefox (no time; listed as a gap), the map widget.</td></tr>
+</table>
+
+<h3 id="s2">Session 2: Admin area from the outside in</h3>
+<table>
+<tr><th style="width:170px">Charter</th><td>Explore the admin area's front door: login, logged-out states and access control on admin pages and admin API calls, to find ways a guest or stranger can see or change owner data.</td></tr>
+<tr><th>Heuristic</th><td>State-based thinking (logged out, failed login, logged in, logged out again) and CRUD access control per resource.</td></tr>
+<tr><th>What I tried</th><td>Wrong password, empty login, pressing Logout while logged out, opening admin deep links directly (<code>/admin/rooms</code>, <code>/admin/room/1</code>, <code>/admin/report</code>, <code>/admin/branding</code>) in a fresh browser. Every admin API call without a token: create room, delete room, list bookings, booking detail, mark message read, message list, message detail, message count.</td></tr>
+<tr><th>What I saw</th><td>All admin write calls correctly return 403. Deep links bounce to the login page (good) but forget where you were going. Wrong password shows "Invalid credentials" but keeps the password in the box and does not highlight anything. Empty login still sends a request to the server.</td></tr>
+<tr><th>Surprises</th><td>A Logout button on the login page, and clicking it while logged out makes <code>/ui-api/auth/logout</code> return 500. The same failed login returns 401 on <code>/ui-api/auth/login</code> but 403 on <code>/api/auth/login</code>. And the big one: message list and message detail are open to anyone, even though everything around them is locked.</td></tr>
+<tr><th>Bugs and questions</th><td>BUG-04, BUG-16. Question: should failed logins be rate limited or locked after a few attempts? (I did not test that on purpose, it would count as an attack on a shared site.)</td></tr>
+<tr><th>Covered / skipped</th><td>Covered: login states, access control for rooms, bookings, messages. Skipped on purpose: unauthenticated DELETE on real rooms or messages and PUT on branding, because if they had been open I would have wiped shared data for everyone. I pointed delete and mark-read at ids that do not exist instead. The logged-in admin journeys (TC-FN-11 to 14, TC-IN-02, TC-IN-03) are designed in the spreadsheet; see their result column.</td></tr>
+</table>
+
+<h3 id="s3">Session 3: What the screen says vs what the API sent</h3>
+<table>
+<tr><th style="width:170px">Charter</th><td>Use the browser's network view while booking to compare what the page shows with what the API returned, then vary the captured requests to find rules the screen enforces but the server does not.</td></tr>
+<tr><th>Heuristic</th><td>SFDIPOT, mainly Data (what is sent and stored), Function (booking rules) and Time (dates, overlaps, past, adjacency). Boundary analysis on dates and name lengths.</td></tr>
+<tr><th>What I tried</th><td>Full booking with network capture. Empty submit. Then, from the same page, replayed and varied the booking call: same dates, overlapping dates, back-to-back on both sides, reversed dates, zero nights, past dates, deposit flag set to true, no email or phone, room 99999, first name 18 and 19 characters, bad email. Compared search results with the room calendar feed.</td></tr>
+<tr><th>What I saw</th><td>The site talks to <code>/ui-api/*</code>, a proxy to the same services as <code>/api/*</code>. The screen matched the payloads for room details and prices. The empty submit sends a blank booking and the screen just dumps the server's seven raw strings. The UI always sends <code>depositpaid:false</code> and never sends a price; the £25 and £15 fees exist only in the page.</td></tr>
+<tr><th>Surprises</th><td>Room 4 booked 10 to 15 April was still returned by the search for 12 to 13 and for 8 to 12 April, only hidden when the search covered the whole stay. I then reproduced it end to end in the UI with room 1, and the failed booking crashed the page. Checking in on another guest's checkout day works, but checking out on another guest's check-in day is refused. Invalid dates come back as 409 Conflict with an empty body.</td></tr>
+<tr><th>Bugs and questions</th><td>BUG-01, BUG-02, BUG-03, BUG-05, BUG-06, BUG-15. Question: is the 409 for invalid dates deliberate? It makes it impossible for the UI to tell "taken" apart from "you typed the dates wrong".</td></tr>
+<tr><th>Covered / skipped</th><td>Covered: booking rules on the server, search vs calendar, UI vs API payloads. Skipped: concurrency (two guests booking the same room at the same second), since it would mean bursts of requests on a shared site. It is the first thing I would test on a private environment, because BUG-03 shows the conflict check is fragile.</td></tr>
+</table>
+</section>
+
+<!-- ================= PART 3 ================= -->
+<section class="part nobreak" id="part3">
+<h2>Part 3: Test cases (summary)</h2>
+<p>Full set in <code>test-cases/test-cases.xlsx</code> (also <code>.csv</code>): 41 cases with ID, area, title, preconditions, steps, data, expected result, priority, type, layer, and the result I got on 5 December with a pointer to evidence or a bug.</p>
+<table>
+<tr><th>Layer</th><th>Count</th><th>Asked</th><th>Layer</th><th>Count</th><th>Asked</th></tr>
+<tr><td>UI</td><td>6</td><td>5</td><td>Negative and edge</td><td>7</td><td>7</td></tr>
+<tr><td>UX</td><td>6</td><td>5</td><td>Integration</td><td>4</td><td>3</td></tr>
+<tr><td>Functional</td><td>14</td><td>12</td><td>Non-functional</td><td>4</td><td>3</td></tr>
+</table>
+<h3>The 8 I would automate first</h3>
+<p>I picked cases that guard money, privacy or the core journey, that are deterministic once the test creates its own data, and that give a clear yes or no.</p>
+<ol>
+  <li><b>TC-FN-01</b> guest can book free dates: the core money flow, needed on every release (automated).</li>
+  <li><b>TC-FN-02</b> search hides partly booked rooms: the worst bug found, stable with API setup (automated).</li>
+  <li><b>TC-FN-03</b> overlap is refused: protects against double booking.</li>
+  <li><b>TC-UX-03</b> clear message when dates were taken: guest-facing crash today.</li>
+  <li><b>TC-FN-11</b> admin creates a room: the owner's main write action.</li>
+  <li><b>TC-IN-02</b> new room appears on the public site: proves both halves stay connected.</li>
+  <li><b>TC-NF-01</b> axe scan: cheap, catches accessibility regressions.</li>
+  <li><b>TC-NF-03</b> messages need login: one request, privacy, must never regress (automated).</li>
+</ol>
+</section>
+
+<!-- ================= PART 4 ================= -->
+<section class="part" id="part4">
+<h2>Part 4: API testing (Restful-booker)</h2>
+
+<h3 id="collection">Collection</h3>
+<p><code>api/collection.json</code> has 34 requests in three folders, with <code>api/environment.json</code> holding the base URL and blank username and password. Several tests are written to the expected behaviour and fail on purpose; each failing test is a reported defect, so the collection doubles as a regression check for the fixes.</p>
+<table>
+<tr><th>Folder</th><th>Requests</th><th>Covers</th></tr>
+<tr><td>1 Chained flow</td><td>8</td><td>Token, create, read, PUT, PATCH, DELETE, confirm 404, confirm not listed</td></tr>
+<tr><td>2 Negative and edge</td><td>16</td><td>Missing fields, empty body, reversed dates, negative price, wrong types, invalid dates, long and unicode names, XML in and out, unsupported Accept, unknown and non-numeric ids, checkin filter (self-contained), health check</td></tr>
+<tr><td>3 Auth and permissions</td><td>10</td><td>Wrong and empty credentials, PUT/PATCH/DELETE with no auth, fake cookie, wrong Basic, Bearer scheme, valid token in the wrong header, token on a public endpoint</td></tr>
+</table>
+<p>Run of folders 2 and 3 on 5 December: 26 requests, 34 assertions, 10 failures, every one a defect listed in BUG-08 to BUG-11. Average response 236 ms. Report: <code>evidence/api/newman_negative_auth_run.json</code>.</p>
+
+<h3 id="chain">Chained flow</h3>
+<p>Eight requests that depend on each other through collection variables <code>{{token}}</code> and <code>{{bookingId}}</code>. A pre-request script makes a unique first name and random dates a year or more ahead on every run, so the flow never relies on shared data and never collides with other testers.</p>
+<table>
+<tr><th>Step</th><th>Request</th><th>Assertions</th></tr>
+<tr><td>01</td><td>POST /auth</td><td>200, JSON content type, body has a token (not a "Bad credentials" reason), saves token, time under limit</td></tr>
+<tr><td>02</td><td>POST /booking</td><td>200, JSON header, bookingid is a positive number, echoed fields equal what we sent, saves bookingId, time</td></tr>
+<tr><td>03</td><td>GET /booking/{{bookingId}}</td><td>200, stored record equals created record, no bookingid inside body (as documented), time</td></tr>
+<tr><td>04</td><td>PUT with <code>Cookie: token={{token}}</code></td><td>200, every changed field returned changed, time</td></tr>
+<tr><td>05</td><td>PATCH</td><td>200, patched fields changed, untouched fields kept from the PUT, time</td></tr>
+<tr><td>06</td><td>DELETE</td><td>201 and body "Created" (see doc difference 2), time</td></tr>
+<tr><td>07</td><td>GET same id</td><td>404 and "Not Found"</td></tr>
+<tr><td>08</td><td>GET /booking?firstname=...</td><td>deleted id is not in the search results</td></tr>
+</table>
+<p>Credentials are never stored. The runner reads <code>RB_USERNAME</code> and <code>RB_PASSWORD</code> from the shell and passes them to Newman in memory (<code>automation/run-api.js</code>). This is the flow I run live in the walkthrough video. Output: <code>evidence/api/newman_chained_flow_run.txt</code>.</p>
+
+<h3 id="auth">How authentication works (and how I checked)</h3>
+<table>
+<tr><th>Claim</th><th>How I checked</th><th>Evidence</th></tr>
+<tr><td>A token comes from <code>POST /auth</code> with username and password in JSON.</td><td>Chained flow step 01.</td><td>newman_chained_flow_run.txt</td></tr>
+<tr><td>Wrong or missing credentials still return <b>200</b>, with <code>{"reason":"Bad credentials"}</code> and no token. Not 401.</td><td>Wrong password, empty body.</td><td>AUTH-01, AUTH-02, Newman A01, A02</td></tr>
+<tr><td>Two ways to send credentials on PUT, PATCH and DELETE: <code>Cookie: token=&lt;token&gt;</code>, or <code>Authorization: Basic &lt;base64 user:pass&gt;</code>. The docs print the Basic value in full, which itself is a smell.</td><td>Cookie used in chain steps 04 to 06. Basic header documented in apidoc.</td><td>chain run, apidoc</td></tr>
+<tr><td>No credentials on PUT, PATCH or DELETE: 403 "Forbidden".</td><td>Each method without auth.</td><td>AUTH-03, AUTH-06, AUTH-07</td></tr>
+<tr><td>Made-up token in the cookie, or wrong Basic credentials: 403.</td><td>Fake values.</td><td>AUTH-04, AUTH-05</td></tr>
+<tr><td>Token in the wrong place (<code>Authorization: Bearer &lt;token&gt;</code>) is ignored: 403. Only the cookie works.</td><td>Valid token sent as Bearer.</td><td>Newman A09</td></tr>
+<tr><td>GET and POST /booking need no auth at all; a token there is simply ignored. So anyone can create bookings and read any booking by id, including names.</td><td>All reads and creates in this report were done without auth.</td><td>API-01, API-02, Newman A10</td></tr>
+<tr><td>Not documented: token lifetime, logout or revoking a token.</td><td>Not tested (would need waiting or brute force).</td><td>Open question</td></tr>
+</table>
+<p class="muted">The 403 status is fine for "no permission", but 401 with a <code>WWW-Authenticate</code> header would tell clients that credentials are the problem.</p>
+
+<h3 id="docdiff">Differences between the API and its docs</h3>
+<div class="card"><h4>1. The checkin filter is "greater than", not "greater than or equal"</h4>
+Docs for <code>GET /booking</code>: "Return bookings that have a checkin date greater than or equal to the set checkin date."
+<div class="codeblock"><div class="bar"><b>HTTP</b> E07a to E07c, self-contained</div><pre>POST /booking  {"firstname":"Filter","lastname":"F1796452403832", checkin 2027-11-05 ...}  -> 200
+GET /booking?firstname=Filter&amp;lastname=F1796452403832&amp;checkin=2027-11-05  -> 200  []        (expected 1 result)
+GET /booking?firstname=Filter&amp;lastname=F1796452403832&amp;checkin=2027-11-04  -> 200  [{"bookingid":...}]</pre></div>
+The checkout filter does include the same day (API-13d), so the two filters are inconsistent with each other as well.</div>
+<div class="card"><h4>2. DELETE and /ping say "200 OK" but return 201 Created</h4>
+Both doc entries list the success block as <code>Success 200</code>, then show <code>HTTP/1.1 201 Created</code> in the example. Live: <code>GET /ping</code> gives <code>201 Created</code> (API-14), and DELETE gives 201 with body "Created" (chain step 06). 201 is also the wrong code for these: 200 or 204 for delete, 200 for a health check.</div>
+<div class="card"><h4>3. Failed auth is a 200 with a "reason", which the docs never mention</h4>
+Docs only show the success response <code>{"token":"abc123"}</code>. Live:
+<div class="codeblock"><div class="bar"><b>HTTP</b> AUTH-01</div><pre>POST /auth  {"username":"admin","password":"definitely-wrong"}
+&lt; HTTP 200   {"reason":"Bad credentials"}</pre></div>
+A client that checks only the status code will think it logged in.</div>
+<div class="card"><h4>4. XML responses are labelled as HTML</h4>
+Docs say <code>Accept: application/xml</code> returns XML. The body is XML, but the header says <code>Content-Type: text/html; charset=utf-8</code> (Newman E03). Strict clients will not parse it as XML.</div>
+<div class="card"><h4>5. Errors that the docs do not describe</h4>
+Missing <code>firstname</code> or an empty body gives <code>500 Internal Server Error</code> (API-06, API-12). Unsupported <code>Accept: text/plain</code> gives <code>418 I'm a Teapot</code> (API-16). The docs list required fields but no error responses at all.</div>
+
+<h3 id="compare">Website vs its own API</h3>
+<p>In the browser I booked room 5 and captured the request the Reserve button sends:</p>
+<div class="codeblock"><div class="bar"><b>CAPTURED</b> S3_public_booking_network_log.json</div><pre>POST /ui-api/booking
+{"roomid":5,"firstname":"Testy","lastname":"Mcqaface","depositpaid":false,
+ "bookingdates":{"checkin":"2027-03-10","checkout":"2027-03-12"},
+ "email":"testy.mcqaface@example.test","phone":"07000000001"}
+&lt; 201 {"bookingid":6, ... }</pre></div>
+<p>I replayed it from the same page with changes. Things the API accepted that the website would never let a guest do:</p>
+<table>
+<tr><th>Variation</th><th>Website allows it?</th><th>API result</th><th>Evidence</th></tr>
+<tr><td><code>"depositpaid": true</code></td><td>No, there is no such field; UI always sends false</td><td><b>201</b>, stored as true</td><td>SITE-11</td></tr>
+<tr><td><code>"roomid": 99999</code></td><td>No, you can only book from a room page</td><td><b>201</b> for a room that does not exist</td><td>SITE-13</td></tr>
+<tr><td>Dates in January 2025</td><td>Calendar starts at today</td><td><b>201</b>, past dates now blocked on the calendar</td><td>SITE-10</td></tr>
+<tr><td>No email, no phone</td><td>Form sends both (empty fails validation)</td><td><b>201</b>, and the owner gets no notification</td><td>SITE-12</td></tr>
+<tr><td>Search with checkout before checkin</td><td>Datepicker lets you type it</td><td>200, every room "available"</td><td>TC-NE-07</td></tr>
+</table>
+<p>The price is not part of the request at all. The £25 cleaning and £15 service fees, and the total, are worked out in the browser only.</p>
+</section>
+
+<!-- ================= PART 5 ================= -->
+<section class="part" id="part5">
+<h2>Part 5: SQL data verification</h2>
+<p>All queries, one-line explanations, the likely application bug and the constraint that would have stopped each problem are in <code>sql/queries.sql</code>. Real output from PostgreSQL 16.16 is in <code>evidence/sql/all_query_outputs.txt</code>.</p>
+<h3>Required queries, in short</h3>
+<ul>
+  <li><b>Confirmed bookings per room:</b> room 102 has 3 (28,000), 201 has 2 (40,500) only if you lower-case the status. A strict <code>= 'confirmed'</code> silently drops booking 8 and shows 201 with 1 booking. I show both.</li>
+  <li><b>Guests with more than one booking:</b> guests 1, 2 and 6. Grouped by real person (lower-case email), Rahul Verma has 3, because he exists twice.</li>
+  <li><b>Free for the nights of 12 and 13 March:</b> rooms 102, 103, 201, 202, 203. I would not sell 202 (no price) or 203 (price 0).</li>
+  <li><b>March nights per room:</b> 101 has 7, 102 has 3, 201 has 3, the second "101" has 1, plus 1 night on room 9, which does not exist. My first version showed 31 nights for empty rooms because <code>LEAST</code>/<code>GREATEST</code> ignore NULLs in Postgres. I caught it by running it, and the fix is commented in the file.</li>
+</ul>
+<h3>Data problems found (18)</h3>
+<table>
+<tr><th>ID</th><th>Problem</th><th>Rows</th></tr>
+<tr><td>D01</td><td>Room 1 double booked, two confirmed overlapping stays</td><td>bookings 1, 2</td></tr>
+<tr><td>D02</td><td>Checkout before checkin, and a zero-night stay that still costs 3800</td><td>bookings 3, 4</td></tr>
+<tr><td>D03</td><td>Booking for room 9 and for guest 42, neither exists</td><td>bookings 6, 7</td></tr>
+<tr><td>D04</td><td>Payment for booking 15, which does not exist</td><td>payment 7</td></tr>
+<tr><td>D05</td><td>Refund request from guest 99, who does not exist</td><td>message 3</td></tr>
+<tr><td>D06</td><td>Booking 2 charged twice in the same minute</td><td>payments 2, 3</td></tr>
+<tr><td>D07</td><td>Status 'Confirmed' with a capital C</td><td>booking 8</td></tr>
+<tr><td>D08</td><td>Captured amount differs from the booking price (21000 vs 25000; 7500 vs 15000)</td><td>bookings 8, 2</td></tr>
+<tr><td>D09</td><td>Total price is not nights x room price</td><td>bookings 3, 4, 8</td></tr>
+<tr><td>D10</td><td>Room with NULL price, room with price 0</td><td>rooms 5, 7</td></tr>
+<tr><td>D11</td><td>Two rooms numbered 101</td><td>rooms 1, 6</td></tr>
+<tr><td>D12</td><td>Same guest stored twice (email case differs, same phone)</td><td>guests 1, 4</td></tr>
+<tr><td>D13</td><td>Email without @, guest without phone</td><td>guests 5, 3</td></tr>
+<tr><td>D14</td><td>Cancelled booking still holding a captured payment, no refund</td><td>booking 9</td></tr>
+<tr><td>D15</td><td>Deposit marked paid with no captured payment</td><td>bookings 7, 11</td></tr>
+<tr><td>D16</td><td>Events in impossible order: payment before booking, booking and message before guest existed, booking created after the stay began</td><td>payment 9, booking 9, message 4, booking 5</td></tr>
+<tr><td>D17</td><td>Booking confirmed although its only payment failed</td><td>booking 11</td></tr>
+<tr><td>D18</td><td>Unread message waiting 26 days (operational, not corrupt)</td><td>message 2</td></tr>
+</table>
+<h3>From data to API</h3>
+<ul>
+  <li><b>D02 reversed dates:</b> Restful-booker accepts checkin 2027-02-10, checkout 2027-02-05 with 200 and stores it (API-07). So yes, the API can create this problem.</li>
+  <li><b>D09 price not tied to nights:</b> Restful-booker accepts <code>totalprice: -500</code> (API-08) and turns <code>"one hundred"</code> into <code>null</code> with a 200 (API-09). It never checks price against anything.</li>
+  <li><b>Extra, D03 orphan room:</b> the website's own API created a booking for room 99999 (SITE-13). That is exactly how a "booking for room 9" row ends up in a database.</li>
+</ul>
+
+<div class="bug" id="bug-data">
+<header><span class="tag t-red">Data</span><span class="tag t-red">Severity: Critical</span><span class="tag t-blue">Priority: P1</span><h3>BUG-12: Room 101 sold twice for the nights of 12 and 13 March, and the second guest was charged twice</h3></header>
+<div class="body"><dl>
+<dt>Environment</dt><dd>Assessment dataset on PostgreSQL 16.16, "now" = 2026-03-01 00:00</dd>
+<dt>Steps</dt><dd>1. Load <code>sql/schema_and_data.sql</code>. 2. Run D01 and D06 from <code>sql/queries.sql</code>.</dd>
+<dt>Actual</dt><dd>Bookings 1 (Rahul Verma, 10 to 14 March) and 2 (Meera Nair, 12 to 15 March) are both confirmed for room id 1 (room 101). Both have captured payments. Booking 2 has two captured charges of 7500 in the same minute, 15000 in total for a 7500 booking.</dd>
+<dt>Expected</dt><dd>A room can hold one confirmed booking per night, and a booking is charged once. Source: basic hotel rules, and the website's own conflict check returns 409 for overlaps (SITE-04, SITE-05), so the system is clearly meant to prevent this.</dd>
+<dt>Why it matters</dt><dd>On 12 March two paying guests arrive for one room. One has to be moved or refunded, and that guest was also overcharged by 7500. Money, a refund, and almost certainly a bad review. Room 101 is also ambiguous because a second room carries the same number (D11).</dd>
+<dt>Severity / priority</dt><dd>Critical because it affects real guests and money directly. P1 because the stay is 10 days away from "now" and staff need to act before it.</dd>
+<dt>Evidence</dt><dd><div class="codeblock"><div class="bar"><b>SQL</b> D01</div><pre class="sql"> booking_a | booking_b | room_id |    a_in    |   a_out    |    b_in    |   b_out
+-----------+-----------+---------+------------+------------+------------+------------
+         1 |         2 |       1 | 2026-03-10 | 2026-03-14 | 2026-03-12 | 2026-03-15</pre></div>
+<div class="codeblock"><div class="bar"><b>SQL</b> D06</div><pre class="sql"> booking_id |  kind  | captured_charges | total_charged |   paid_at
+------------+--------+------------------+---------------+---------------------
+          2 | charge |                2 |         15000 | 2026-02-03 11:31:00 (both)</pre></div></dd>
+<dt>Suggested fix</dt><dd>Exclusion constraint <code>EXCLUDE USING gist (room_id WITH =, daterange(checkin, checkout) WITH &amp;&amp;) WHERE (status='confirmed')</code>, a partial unique index on captured charges per booking, idempotency keys on the payment call, and a one-off refund of payment 3.</dd>
+</dl></div></div>
+</section>
+
+<!-- ================= PART 6 ================= -->
+<section class="part" id="part6">
+<h2>Part 6: Bug reports</h2>
+<p>Default environment unless stated: live site automationintesting.online (restful-booker-platform v2.2) or restful-booker.herokuapp.com; Chromium 131 via Playwright 1.49.1 and curl 8.7.1; Windows 11 on a Dell laptop; 5 December 2026, 11:45 to 12:20 IST. Severity is impact on users and business. Priority is how soon I would fix it, which also weighs how often it happens and how easy the fix is.</p>
+
+<h3 id="bugtable">Bug list</h3>
+<table>
+<tr><th>ID</th><th>Kind</th><th>Title</th><th>Sev</th><th>Pri</th></tr>
+<tr><td>BUG-01</td><td>Functional (UI + API state)</td><td>Search offers a room already booked for part of the dates</td><td>Major</td><td>P1</td></tr>
+<tr><td>BUG-02</td><td>Functional / UX</td><td>Failed booking crashes the reservation page and loses the guest's details</td><td>Major</td><td>P1</td></tr>
+<tr><td>BUG-03</td><td>Functional (boundary)</td><td>Stay ending on another guest's check-in day is refused</td><td>Major</td><td>P2</td></tr>
+<tr><td>BUG-04</td><td>Security / privacy</td><td>Guest messages readable without login</td><td>Critical</td><td>P1</td></tr>
+<tr><td>BUG-05</td><td>Integration (UI vs API)</td><td>Only the first 3 rooms are ever shown to guests</td><td>Major</td><td>P1</td></tr>
+<tr><td>BUG-06</td><td>API (website)</td><td>Booking API accepts non-existent rooms, past dates and a guest-set deposit flag</td><td>Major</td><td>P1</td></tr>
+<tr><td>BUG-07</td><td>UX</td><td>Booking errors are raw server text not linked to fields</td><td>Minor</td><td>P2</td></tr>
+<tr><td>BUG-08</td><td>API (Restful-booker)</td><td>Reversed dates, negative or text prices and junk dates accepted</td><td>Major</td><td>P2</td></tr>
+<tr><td>BUG-09</td><td>API (Restful-booker)</td><td>Missing fields crash with 500 instead of 400</td><td>Minor</td><td>P2</td></tr>
+<tr><td>BUG-10</td><td>Doc mismatch</td><td>checkin filter excludes the same day</td><td>Minor</td><td>P3</td></tr>
+<tr><td>BUG-11</td><td>Doc mismatch</td><td>Auth failure returns 200; DELETE/ping 201 vs docs 200; XML labelled text/html; 418 for bad Accept</td><td>Minor</td><td>P3</td></tr>
+<tr><td>BUG-12</td><td>Data</td><td>Room 101 double booked and second guest charged twice</td><td>Critical</td><td>P1</td></tr>
+<tr><td>BUG-13</td><td>Accessibility</td><td>Unlabelled fields, unnamed icon links, low contrast</td><td>Major</td><td>P2</td></tr>
+<tr><td>BUG-14</td><td>UI</td><td>Reservation calendar ignores chosen dates; all rooms "2 guests"; broken Family image</td><td>Minor</td><td>P3</td></tr>
+<tr><td>BUG-15</td><td>Security basics</td><td>Error bodies leak Java class and method names</td><td>Minor</td><td>P3</td></tr>
+<tr><td>BUG-16</td><td>UI / Functional</td><td>Logout shown on login page; clicking it returns 500</td><td>Minor</td><td>P3</td></tr>
+<tr><td>BUG-17</td><td>Functional</td><td>Home search accepts checkout before checkin and shows everything as free</td><td>Minor</td><td>P3</td></tr>
+</table>
+
+<div class="bug" id="BUG-01">
+<header><span class="tag t-red">Functional</span><span class="tag t-grey">Non-obvious: UI and API state</span><span class="tag t-red">Severity: Major</span><span class="tag t-blue">Priority: P1</span><h3>BUG-01: Availability search offers a room that is already booked for part of the dates</h3></header>
+<div class="body"><dl>
+<dt>Steps</dt><dd>1. Create a booking for room 1 (Single), 2027-08-10 to 2027-08-15 (as a guest, or via <code>POST /api/booking</code>).<br>2. On the home page set Check In 12/08/2027 and Check Out 13/08/2027, click Check Availability.<br>3. Look at the room cards.</dd>
+<dt>Actual</dt><dd>The Single room is offered with a "Book now" link for 12 to 13 August. The search API returns it too. Same for a search of 8 to 12 August that overlaps the start. The room is only hidden when the search covers the whole booked stay (9 to 16, or exactly 10 to 15).</dd>
+<dt>Expected</dt><dd>A room with any booked night inside the searched range is not offered. Source: the purpose of an availability search, and the same product's room calendar (<code>/api/report/room/1</code>) already lists 10 to 15 August as Unavailable.</dd>
+<dt>Why / severity</dt><dd>Major: guests are invited to book rooms they cannot have. The server does stop the actual double booking, so no data damage, but every affected guest hits BUG-02 and leaves. P1 because it sits on the main booking path, and the likely cause is small: the search seems to only exclude bookings fully inside the range (<code>checkin &gt;= X AND checkout &lt;= Y</code>) instead of any overlap (<code>checkin &lt; Y AND checkout &gt; X</code>).</dd>
+<dt>Evidence</dt><dd>Recording <code>evidence/recordings/BUG-01_availability_offers_booked_room_then_page_crash.mp4</code>; screenshots <code>BUG-01_step1..3</code>; network log <code>evidence/network/BUG-01_network_log.json</code>; API proof with four search shapes: SITE-03a to SITE-03d.
+<div class="codeblock"><div class="bar"><b>HTTP</b> room 4 booked 2027-04-10 to 04-15</div><pre>GET /api/room?checkin=2027-04-12&amp;checkout=2027-04-13  -> rooms [1,2,3,4,5]   room 4 offered (wrong)
+GET /api/room?checkin=2027-04-08&amp;checkout=2027-04-12  -> rooms [1,2,3,4,5]   room 4 offered (wrong)
+GET /api/room?checkin=2027-04-09&amp;checkout=2027-04-16  -> rooms [1,2,3,5]     hidden
+GET /api/room?checkin=2027-04-10&amp;checkout=2027-04-15  -> rooms [1,2,3,5]     hidden</pre></div>
+<figure><img src="../../evidence/screenshots/BUG-01_step1_search_shows_single_room.png" alt="Search results for 12 to 13 August 2027 show the Single room"><figcaption>Search for 12 to 13 Aug 2027 offers the Single room, which is booked 10 to 15 Aug.</figcaption></figure></dd>
+</dl></div></div>
+
+<div class="bug" id="BUG-02">
+<header><span class="tag t-red">Functional / UX</span><span class="tag t-red">Severity: Major</span><span class="tag t-blue">Priority: P1</span><h3>BUG-02: When a booking is refused, the reservation page crashes and the guest's details are lost</h3></header>
+<div class="body"><dl>
+<dt>Steps</dt><dd>1. Have room 1 booked 2027-08-10 to 08-15. 2. Open <code>/reservation/1?checkin=2027-08-12&amp;checkout=2027-08-13</code>. 3. Reserve Now, enter valid made-up details, Reserve Now.</dd>
+<dt>Actual</dt><dd>The server answers <code>409 {"error":"Failed to create booking"}</code> and the whole page is replaced by "This page couldn't load. Reload to try again, or go back." The details the guest typed are gone.</dd>
+<dt>Expected</dt><dd>The form stays, with a message such as "Sorry, these dates have just been booked. Please choose other dates." Source: the empty-form case on the same page already shows server errors inline, so the page can handle a non-201 response; it just does not handle 409.</dd>
+<dt>Why / severity</dt><dd>Major: lost booking and a broken-looking site at the worst moment. P1: happens every time BUG-01 is hit and every time two guests race for the same room.</dd>
+<dt>Evidence</dt><dd>Same recording as BUG-01; <code>BUG-01_step3_result_after_reserve.png</code>; request and response in <code>BUG-01_network_log.json</code> (last entry).
+<figure><img src="../../evidence/screenshots/BUG-01_step3_result_after_reserve.png" alt="Page shows This page couldn't load" style="max-height:220px"><figcaption>What the guest sees after pressing Reserve Now.</figcaption></figure></dd>
+</dl></div></div>
+
+<div class="bug" id="BUG-03">
+<header><span class="tag t-red">Functional</span><span class="tag t-grey">Non-obvious: date boundary</span><span class="tag t-amber">Severity: Major</span><span class="tag t-blue">Priority: P2</span><h3>BUG-03: A stay that checks out on another guest's check-in day is refused</h3></header>
+<div class="body"><dl>
+<dt>Steps</dt><dd>1. Book room 4 for 2027-04-10 to 04-15. 2. Book room 4 for 04-15 to 04-17. 3. Book room 4 for 04-08 to 04-10.</dd>
+<dt>Actual</dt><dd>Step 2 is accepted (201). Step 3 is refused with 409, although the guest leaves on the morning of 04-10 and the next guest arrives that afternoon.</dd>
+<dt>Expected</dt><dd>Both accepted. Source: the site's own policy (check-out by 11:00, check-in from 15:00), the fact that the system already allows the mirror case in step 2, and the brief's rule that checking out frees the room that day.</dd>
+<dt>Why / severity</dt><dd>Major: the night before every booking can never be sold to a guest arriving earlier, so the B&amp;B loses revenue quietly. P2: no guest is harmed and nobody gets a wrong confirmation, but it is a real, repeatable revenue leak.</dd>
+<dt>Evidence</dt><dd>SITE-06 (201) and SITE-07 (409) request and response files.</dd>
+</dl></div></div>
+
+<div class="bug" id="BUG-04">
+<header><span class="tag t-red">Security / privacy</span><span class="tag t-red">Severity: Critical</span><span class="tag t-blue">Priority: P1</span><h3>BUG-04: Anyone can read guest messages, including email and phone, without logging in</h3></header>
+<div class="body"><dl>
+<dt>Steps</dt><dd>In a browser or terminal with no cookies: 1. <code>GET /api/message</code>. 2. <code>GET /api/message/1</code>. 3. As a control, <code>GET /api/booking</code>.</dd>
+<dt>Actual</dt><dd>1 returns 200 with every message's id, name, subject and read state. 2 returns 200 with the full message: name, email, phone and text. 3 correctly returns 403.</dd>
+<dt>Expected</dt><dd>403 for 1 and 2, like bookings and every other admin resource. Source: messages are only shown in the admin area, and Session 2 showed every other admin endpoint is locked. Also privacy law basics for personal data.</dd>
+<dt>Why / severity</dt><dd>Critical: anyone can collect every guest's contact details and private messages by counting ids. P1: one-line fix (add the same auth check used on bookings), very high impact. For Algohire's government clients this would be a reportable incident.</dd>
+<dt>Evidence</dt><dd><code>evidence/api/SITE-SEC-01_messages_no_auth.txt</code>, automated check <code>automation/tests/tc-nf-03-messages-privacy.spec.js</code>.
+<div class="codeblock"><div class="bar"><b>HTTP</b> no cookie, no token</div><pre>GET /api/message/1
+&lt; 200 {"description":"I would like to book a room at your place","email":"james@email.com",
+       "messageid":1,"name":"James Dean","phone":"01402 619211","subject":"Booking enquiry"}
+GET /api/booking
+&lt; 403</pre></div></dd>
+</dl></div></div>
+
+<div class="bug" id="BUG-05">
+<header><span class="tag t-red">Integration</span><span class="tag t-grey">Non-obvious: admin and public site</span><span class="tag t-amber">Severity: Major</span><span class="tag t-blue">Priority: P1</span><h3>BUG-05: The public site only ever shows the first three rooms</h3></header>
+<div class="body"><dl>
+<dt>Steps</dt><dd>1. <code>GET /ui-api/room</code> (the call the home page makes). 2. Open the home page and count room cards. 3. Run a date search.</dd>
+<dt>Actual</dt><dd>The API returns 5 rooms (Single, Double, Suite, Family, Twin). The page renders 3 cards (Single, Double, Suite), before and after a search, with no "more rooms" link. Family and Twin can only be reached through "Similar rooms" on another room's page or by typing the URL.</dd>
+<dt>Expected</dt><dd>Every room the API returns is reachable from the room list. Source: the owner adds rooms in admin to sell them; the brief also asks for "admin changes reaching the public site".</dd>
+<dt>Why / severity</dt><dd>Major: the Family room is the most expensive (£400) and is invisible to most guests. P1: silent revenue loss on every visit, fix is in one component.</dd>
+<dt>Evidence</dt><dd>Network capture shows 5 rooms returned; <code>S3-01_home_desktop.png</code> and <code>BUG-01_step1</code> show 3 cards; debug output in Session 3 notes. Test TC-UI-01 and TC-IN-02.</dd>
+</dl></div></div>
+
+<div class="bug" id="BUG-06">
+<header><span class="tag t-red">API (website)</span><span class="tag t-grey">Website and API disagree</span><span class="tag t-amber">Severity: Major</span><span class="tag t-blue">Priority: P1</span><h3>BUG-06: The website's booking API accepts things the website never allows</h3></header>
+<div class="body"><dl>
+<dt>Steps</dt><dd>Capture the Reserve Now request in DevTools, then send it again from the page console with one change each time.</dd>
+<dt>Actual</dt><dd><code>depositpaid: true</code> gives 201 and is stored (SITE-11). <code>roomid: 99999</code> gives 201 (SITE-13). Dates in January 2025 give 201 and now block that range on the calendar (SITE-10). No email and phone gives 201 and no owner notification (SITE-12).</dd>
+<dt>Expected</dt><dd>400 for unknown rooms and past dates; deposit flag ignored or rejected from a guest; contact details required if the UI requires them. Source: the UI's own limits, and the server already validates name lengths and email format (SITE-14, SITE-16), so validation exists, it is just incomplete.</dd>
+<dt>Why / severity</dt><dd>Major: a guest can mark their own deposit as paid, and junk bookings can block rooms. P1 for the deposit flag (money), P2 for the rest.</dd>
+<dt>Evidence</dt><dd>SITE-10 to SITE-13, network capture S3.</dd>
+</dl></div></div>
+
+<div class="bug" id="BUG-07">
+<header><span class="tag t-amber">UX</span><span class="tag t-grey">Severity: Minor</span><span class="tag t-blue">Priority: P2</span><h3>BUG-07: Booking form errors are raw server messages that do not say which field is wrong</h3></header>
+<div class="body"><dl>
+<dt>Steps</dt><dd>Open a room, Reserve Now, leave all fields empty, Reserve Now.</dd>
+<dt>Actual</dt><dd>One red box with seven lines: "must not be empty" (twice), "size must be between 3 and 18", "Firstname should not be blank", "Lastname should not be blank", "size must be between 11 and 21", "size must be between 3 and 30". No field is highlighted. The order changes between attempts.</dd>
+<dt>Expected</dt><dd>One message per field next to the field ("Enter your phone number, 11 to 21 digits"). Source: the contact form on the same site names each field, and common form guidance (GOV.UK design system error messages).</dd>
+<dt>Why / severity</dt><dd>Minor: the guest can work it out, but "size must be between 3 and 18" is meaningless to most people. P2 because it is the booking form.</dd>
+<dt>Evidence</dt><dd><code>S3-04_empty_submit_errors.png</code>, response in <code>S3_public_booking_network_log.json</code>.</dd>
+</dl></div></div>
+
+<div class="bug" id="BUG-08">
+<header><span class="tag t-red">API (Restful-booker)</span><span class="tag t-amber">Severity: Major</span><span class="tag t-blue">Priority: P2</span><h3>BUG-08: Restful-booker accepts reversed dates, negative or text prices and impossible dates</h3></header>
+<div class="body"><dl>
+<dt>Steps</dt><dd><code>POST /booking</code> with: checkin 2027-02-10 and checkout 2027-02-05; totalprice -500; totalprice "one hundred" and depositpaid "yes"; checkin "2027-13-45" and checkout "not-a-date".</dd>
+<dt>Actual</dt><dd>All four return 200 and are stored. The text price becomes <code>null</code>, "yes" becomes <code>true</code>, the impossible dates become <code>"0NaN-aN-aN"</code>.</dd>
+<dt>Expected</dt><dd>400 with a reason. Source: the docs type <code>totalprice</code> as Number, <code>depositpaid</code> as Boolean and dates as Date (CCYY-MM-DD). The same data problems appear in the SQL audit (D02, D09), so this is how bad rows get in.</dd>
+<dt>Why / severity</dt><dd>Major: silent data corruption; a null price is worse than an error. P2: real clients usually send valid data, but nothing protects against the ones that do not.</dd>
+<dt>Evidence</dt><dd>API-07, API-08, API-09, API-10; Newman N03 to N06.</dd>
+</dl></div></div>
+
+<div class="bug" id="BUG-09">
+<header><span class="tag t-amber">API (Restful-booker)</span><span class="tag t-grey">Severity: Minor</span><span class="tag t-blue">Priority: P2</span><h3>BUG-09: Missing required fields return 500 Internal Server Error</h3></header>
+<div class="body"><dl>
+<dt>Steps</dt><dd><code>POST /booking</code> without <code>firstname</code>; then with <code>{}</code>.</dd>
+<dt>Actual</dt><dd>500 "Internal Server Error" both times.</dd>
+<dt>Expected</dt><dd>400 naming the missing field. Source: HTTP semantics (client error, not server error) and the docs, which list these fields as required.</dd>
+<dt>Why / severity</dt><dd>Minor for users, but 500s set off monitoring alerts and hide real server faults. P2.</dd>
+<dt>Evidence</dt><dd>API-06, API-12; Newman N01, N02.</dd>
+</dl></div></div>
+
+<div class="bug" id="BUG-10">
+<header><span class="tag t-grey">Doc mismatch</span><span class="tag t-grey">Severity: Minor</span><span class="tag t-blue">Priority: P3</span><h3>BUG-10: The checkin filter leaves out bookings that start on the filter date</h3></header>
+<div class="body"><dl>
+<dt>Steps</dt><dd>Run Newman E07a to E07c: create a uniquely named booking with checkin 2027-11-05, filter with checkin=2027-11-05, then 2027-11-04.</dd>
+<dt>Actual</dt><dd>Same day: <code>[]</code>. Day before: the booking. The checkout filter does include the same day.</dd>
+<dt>Expected</dt><dd>Docs: "checkin date greater than or equal to the set checkin date". The booking should come back for 2027-11-05.</dd>
+<dt>Why / severity</dt><dd>Minor, but a front desk "arrivals today" screen built on this filter would show nobody. P3.</dd>
+<dt>Evidence</dt><dd>Newman run JSON; API-13a to 13e.</dd>
+</dl></div></div>
+
+<div class="bug" id="BUG-11">
+<header><span class="tag t-grey">Doc mismatch</span><span class="tag t-grey">Severity: Minor</span><span class="tag t-blue">Priority: P3</span><h3>BUG-11: Status codes and headers do not match the docs (auth 200, DELETE and ping 201, XML as text/html, 418)</h3></header>
+<div class="body"><dl>
+<dt>Steps</dt><dd>See doc differences 2 to 5 in Part 4.</dd>
+<dt>Actual / expected</dt><dd>Failed auth: 200 with a reason, docs show nothing (should be 401). DELETE and /ping: docs say Success 200, live returns 201 Created. <code>Accept: application/xml</code>: XML body labelled <code>text/html</code>. <code>Accept: text/plain</code>: 418 instead of 406.</dd>
+<dt>Why / severity</dt><dd>Minor, but each one breaks a client that trusts the docs (the auth one most of all). P3.</dd>
+<dt>Evidence</dt><dd>AUTH-01, API-14, API-16, Newman E03, E04, A01.</dd>
+</dl></div></div>
+
+<div class="bug" id="BUG-13">
+<header><span class="tag t-amber">Accessibility</span><span class="tag t-amber">Severity: Major</span><span class="tag t-blue">Priority: P2</span><h3>BUG-13: Date fields and the message box have no labels; social icon links have no name; low-contrast links</h3></header>
+<div class="body"><dl>
+<dt>Steps</dt><dd>Run axe-core 4.10 (WCAG 2 A and AA) on the home page and an open reservation form; tab through the home page.</dd>
+<dt>Actual</dt><dd>Critical "label": the Check In and Check Out inputs and the contact message box have no accessible name. Serious "link-name": three round social icon links in the footer are announced as "link" with no name. Serious "color-contrast": 4 links on home, 6 on the reservation page (footer links, breadcrumb). Booking form fields use placeholder text as their only visible label.</dd>
+<dt>Expected</dt><dd>WCAG 2.1 AA: 1.3.1 and 4.1.2 (labels and names), 1.4.3 (contrast 4.5:1).</dd>
+<dt>Why / severity</dt><dd>Major: a screen reader user cannot tell which date box is which, so cannot book. P2: quick fixes (labels, aria-label on icons, darker link colour).</dd>
+<dt>Evidence</dt><dd><code>evidence/network/S1_guest_tour_results.json</code> (axeHome, axeReservation, tabOrder).</dd>
+</dl></div></div>
+
+<div class="bug" id="BUG-14">
+<header><span class="tag t-grey">UI</span><span class="tag t-grey">Severity: Minor</span><span class="tag t-blue">Priority: P3</span><h3>BUG-14: Reservation page ignores the chosen dates in its calendar, says "2 guests" for every room, Family image broken</h3></header>
+<div class="body"><dl>
+<dt>Steps</dt><dd>Open <code>/reservation/1?checkin=2027-08-12&amp;checkout=2027-08-13</code>.</dd>
+<dt>Actual</dt><dd>Calendar shows December 2026 and nothing highlighted, though the price box correctly says 1 night. So the guest never sees the booked block next to their dates. A Single room says "Max 2 Guests" and the Family card says "2 Guests". The Family card shows alt text instead of an image. "£100 x 1 nights".</dd>
+<dt>Expected</dt><dd>Calendar opens on the chosen month with the stay highlighted; capacity matches room type; image or placeholder.</dd>
+<dt>Why / severity</dt><dd>Minor individually, but the calendar issue hides the clash that causes BUG-02. P3.</dd>
+<dt>Evidence</dt><dd><code>BUG-01_step2_reservation_page.png</code>.</dd>
+</dl></div></div>
+
+<div class="bug" id="BUG-15">
+<header><span class="tag t-grey">Security basics</span><span class="tag t-grey">Severity: Minor</span><span class="tag t-blue">Priority: P3</span><h3>BUG-15: Validation errors expose Java class names and method signatures</h3></header>
+<div class="body"><dl>
+<dt>Steps</dt><dd><code>POST /api/booking</code> with a 19-character first name.</dd>
+<dt>Actual</dt><dd>400 body includes "Validation failed for argument [0] in public org.springframework.http.ResponseEntity&lt;com.automationintesting.model.db.CreatedBooking&gt; com.automationintesting.api.BookingController.createBooking(...) throws java.sql.SQLException". Restful-booker sends <code>X-Powered-By: Express</code> on every response.</dd>
+<dt>Expected</dt><dd>A short, user-safe message. Source: OWASP guidance on error handling (do not leak stack or framework details).</dd>
+<dt>Why / severity</dt><dd>Minor on its own, it just makes an attacker's job easier. P3.</dd>
+<dt>Evidence</dt><dd>SITE-14, SITE-16, API-01 headers.</dd>
+</dl></div></div>
+
+<div class="bug" id="BUG-16">
+<header><span class="tag t-grey">UI / Functional</span><span class="tag t-grey">Severity: Minor</span><span class="tag t-blue">Priority: P3</span><h3>BUG-16: The admin login page shows a Logout button, and pressing it makes the server return 500</h3></header>
+<div class="body"><dl>
+<dt>Steps</dt><dd>Fresh browser, open <code>/admin</code>, click Logout.</dd>
+<dt>Actual</dt><dd>Logout is visible before logging in. Clicking it sends <code>POST /ui-api/auth/logout</code>, which returns 500, then redirects home.</dd>
+<dt>Expected</dt><dd>No Logout when logged out; logout with no session returns 200 or 204.</dd>
+<dt>Why / severity</dt><dd>Minor and cosmetic for users, but the 500 shows the logout path does not handle a missing session. P3.</dd>
+<dt>Evidence</dt><dd><code>BUG-16_logout_button_on_login_page.png</code>, <code>S2_admin_logged_out_results.json</code>.</dd>
+</dl></div></div>
+
+<div class="bug" id="BUG-17">
+<header><span class="tag t-grey">Functional</span><span class="tag t-grey">Severity: Minor</span><span class="tag t-blue">Priority: P3</span><h3>BUG-17: Home search accepts a checkout before the check-in and shows every room as free</h3></header>
+<div class="body"><dl>
+<dt>Steps</dt><dd>Home page, Check In 13/08/2027, Check Out 12/08/2027, Check Availability.</dd>
+<dt>Actual</dt><dd>No message. The request goes out as <code>checkin=2027-08-13&amp;checkout=2027-08-12</code> and all rooms are listed with Book now links carrying the reversed dates.</dd>
+<dt>Expected</dt><dd>"Check-out must be after check-in" before searching.</dd>
+<dt>Why / severity</dt><dd>Minor: the booking itself would then fail with 409 (and crash, BUG-02). P3.</dd>
+<dt>Evidence</dt><dd><code>TC-NE-07_reversed_search_dates.png</code>.</dd>
+</dl></div></div>
+</section>
+
+<!-- ================= PART 7 ================= -->
+<section class="part" id="part7">
+<h2>Part 7: Test strategy and improvements</h2>
+
+<h3 id="pyramid">How I would split the testing</h3>
+<div class="pyramid">
+  <div style="width:28%;background:#9aa0a6">Manual exploratory, each release</div>
+  <div style="width:46%;background:#5283ff">UI end-to-end: 6 to 10 journeys</div>
+  <div style="width:66%;background:#3b6ff2">API and contract: every rule, every status</div>
+  <div style="width:86%;background:#24282c">Unit: date overlap, validation, price maths</div>
+</div>
+<ul>
+  <li><b>Unit (most tests):</b> the bugs I found live in small pieces of logic: the overlap rule (BUG-01, BUG-03), date validation, price maths. These are cheap to test exhaustively with tables of dates: adjacent, inside, covering, reversed, zero nights, leap day.</li>
+  <li><b>API and contract (the backbone):</b> every booking rule, auth and permission check, and error format, on both <code>/api</code> and the <code>/ui-api</code> proxy. A contract test between the Next.js UI and the services would have caught the 409 the page cannot handle. My Postman collection is the start of this.</li>
+  <li><b>UI end-to-end (few):</b> only the journeys that need a real browser: book a room, failed booking message, search, contact, admin creates a room and it shows publicly, admin login. Kept small because UI tests on a shared, resetting site are the slowest and flakiest layer.</li>
+  <li><b>Manual exploratory (thin but regular):</b> one or two charters per release on whatever changed, plus accessibility with a real screen reader. Most of my best bugs today came from asking "what if" in a session, not from a script.</li>
+</ul>
+
+<h3 id="suites">Smoke, regression and release checklist</h3>
+<div class="grid2">
+<div class="card"><h4>Smoke (under 3 minutes, every deploy)</h4><ol>
+<li><code>/ping</code> and <code>GET /api/room</code> respond, list not empty</li>
+<li>Home page loads and shows rooms</li>
+<li>Guest books free dates, gets 201 and confirmation (TC-FN-01)</li>
+<li>Contact message accepted</li>
+<li>Admin login works (token cookie set)</li>
+<li>Messages and bookings return 403 without login</li>
+</ol></div>
+<div class="card"><h4>Regression (nightly and before release)</h4><ul>
+<li>Full Postman collection (34 requests)</li>
+<li>All booking rule cases: overlap, adjacency both sides, reversed, zero nights, past, unknown room</li>
+<li>Search vs calendar agreement for several overlap shapes</li>
+<li>Admin CRUD on rooms, bookings, messages, branding, and each change visible on the public site</li>
+<li>axe scan on every public page</li>
+<li>Mobile 375px snapshots of home and reservation</li>
+</ul></div>
+</div>
+<h4>Release checklist</h4>
+<ol>
+<li>Smoke and regression green; any known-bug tests reviewed, not just ignored</li>
+<li>No open P0 or P1 in booking, payment or privacy</li>
+<li>Exploratory charter run on the changed area, notes attached</li>
+<li>API docs updated for any status code or field change</li>
+<li>Database migrations checked against current data (constraints from Part 5 would fail today)</li>
+<li>Error monitoring watched for 30 minutes after deploy: 409 and 500 rates on <code>/booking</code></li>
+<li>Rollback plan written down</li>
+</ol>
+
+<h3 id="data">Test data and flaky tests on a shared, resetting environment</h3>
+<ul>
+<li><b>Every test makes its own data.</b> Bookings use random dates two to six years ahead and unique names, so they never collide with other testers or with my own earlier runs. My filter test failed once for exactly this reason (it matched another "Edge Case" booking), and I rewrote it to create its own uniquely named booking.</li>
+<li><b>Never trust ids.</b> Look things up by unique name or take the id from the create response. Room ids and counts changed several times during my session.</li>
+<li><b>Check the environment first.</b> A pre-flight step checks <code>/ping</code> and that rooms exist. If the site is mid-reset, skip the run and report "environment down", not 30 failures.</li>
+<li><b>One retry, with a trace.</b> Retry once for network blips, keep trace and video on failure. A test that only passes on retry goes on a flaky list with an owner and a date.</li>
+<li><b>Known bugs stay visible.</b> Tests for known defects use <code>test.fail()</code> with the bug id, so the suite stays green and flips red the day the fix lands. A <code>STRICT=1</code> switch shows the real assertion failure, which is how I proved each one fails for the right reason. Two of mine were failing for the wrong reason at first.</li>
+<li><b>Low volume, no destructive calls on shared data.</b> Delays between requests, and nothing that deletes or overwrites data I did not create.</li>
+<li><b>Longer term:</b> a private environment per pipeline run (the platform is open source and runs in Docker), seeded with known data and torn down afterwards.</li>
+</ul>
+
+<h3 id="metrics">The three measures I would track first</h3>
+<ol>
+<li><b>Failed booking rate</b> (409s and 500s on POST /booking, as a share of attempts). It goes straight to revenue, and it would have shown BUG-01 and BUG-02 in production within a day.</li>
+<li><b>Escaped defects by area and severity</b>, especially booking, payment and privacy. Tells us whether testing is aimed at the right places.</li>
+<li><b>Suite health: run time and flaky rate.</b> If the suite is slow or unreliable, people stop trusting it and start skipping it.</li>
+</ol>
+
+<h3 id="improve">Five improvements, in priority order</h3>
+<table>
+<tr><th>#</th><th>Problem</th><th>Change</th><th>Effort</th><th>Value</th></tr>
+<tr><td>1</td><td>Guest messages readable without login (BUG-04)</td><td>Add the existing auth check to message GET endpoints; add TC-NF-03 to smoke</td><td>Low</td><td>Very high</td></tr>
+<tr><td>2</td><td>Search offers booked rooms, conflict check misses adjacency (BUG-01, 03)</td><td>One overlap rule (<code>checkin &lt; Y AND checkout &gt; X</code>) used by both search and booking, with a table-driven unit test; DB exclusion constraint</td><td>Low to medium</td><td>Very high</td></tr>
+<tr><td>3</td><td>Server trusts the browser (BUG-06, 08)</td><td>Validate on the server: room exists, future dates, checkout after checkin, price derived not sent, deposit never from the client; return 400 with field errors</td><td>Medium</td><td>High</td></tr>
+<tr><td>4</td><td>Failures crash or confuse (BUG-02, 07)</td><td>Handle 409 and 400 on the reservation page, map errors to fields, keep the guest's input</td><td>Low</td><td>High</td></tr>
+<tr><td>5</td><td>Tests run against a shared, resetting site</td><td>Docker environment per CI run, API and contract tests on every pull request, UI journeys nightly</td><td>Medium</td><td>High (fewer flaky runs, faster feedback)</td></tr>
+</table>
+</section>
+
+<p class="muted" style="margin-top:40px">All evidence files are named after the test or bug they support and listed in <code>evidence/README.md</code>.</p>
+</main>
+
+<aside class="toc"><div class="box"><h5>On this page</h5>
+<a href="#overview">Overview</a><a href="#top">Top findings</a><a href="#part1">1 Product brief</a><a href="#part2">2 Exploratory</a><a href="#part3">3 Test cases</a><a href="#part4">4 API</a><a href="#part5">5 SQL</a><a href="#part6">6 Bugs</a><a href="#part7">7 Strategy</a></div></aside>
+</div>
+</body>
+</html>

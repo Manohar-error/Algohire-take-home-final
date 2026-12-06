@@ -1,0 +1,14 @@
+# API-05_get_booking_non_numeric_id
+Time: 2026-12-05T11:50:19+05:30  |  Response time: 830 ms
+
+> GET https://restful-booker.herokuapp.com/booking/abc
+> Accept: application/json
+
+< HTTP 404
+< Content-Type: text/plain; charset=utf-8
+< Content-Length: 9
+< X-Powered-By: Express
+< Etag: W/"9-0gXL1ngzMqISxa6S1zx3F4wtLyg"
+< Via: 1.1 heroku-router
+
+Not Found

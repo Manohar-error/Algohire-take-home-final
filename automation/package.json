@@ -1,0 +1,20 @@
+{
+  "name": "algohire-qa-automation",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test:ui": "playwright test",
+    "test:api": "node run-api.js",
+    "report": "playwright show-report"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "Playwright UI checks and Newman API flow for the QA assessment",
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "@playwright/test": "^1.49.1",
+    "newman": "^6.2.3",
+    "playwright": "^1.49.1"
+  }
+}

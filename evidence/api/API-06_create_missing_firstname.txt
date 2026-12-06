@@ -1,0 +1,17 @@
+# API-06_create_missing_firstname
+Time: 2026-12-05T11:50:20+05:30  |  Response time: 830 ms
+
+> POST https://restful-booker.herokuapp.com/booking
+> Accept: application/json
+> Content-Type: application/json
+
+{"lastname": "Qa-Probe", "totalprice": 150, "depositpaid": true, "bookingdates": {"checkin": "2027-01-10", "checkout": "2027-01-12"}, "additionalneeds": "Breakfast"}
+
+< HTTP 500
+< Content-Type: text/plain; charset=utf-8
+< Content-Length: 21
+< X-Powered-By: Express
+< Etag: W/"15-/6VXivhc2MKdLfIkLcUE47K6aH0"
+< Via: 1.1 heroku-router
+
+Internal Server Error

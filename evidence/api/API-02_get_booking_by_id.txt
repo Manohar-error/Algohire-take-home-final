@@ -1,0 +1,14 @@
+# API-02_get_booking_by_id
+Time: 2026-12-05T11:50:17+05:30  |  Response time: 837 ms
+
+> GET https://restful-booker.herokuapp.com/booking/5072
+> Accept: application/json
+
+< HTTP 200
+< Content-Type: application/json; charset=utf-8
+< Content-Length: 173
+< X-Powered-By: Express
+< Etag: W/"ad-qbMJHtQus4L2r6d9hgreaZP0BW0"
+< Via: 1.1 heroku-router
+
+{"firstname":"Testy","lastname":"Qa-Probe","totalprice":150,"depositpaid":true,"bookingdates":{"checkin":"2027-01-10","checkout":"2027-01-12"},"additionalneeds":"Breakfast"}

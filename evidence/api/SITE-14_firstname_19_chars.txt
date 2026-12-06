@@ -1,0 +1,13 @@
+# SITE-14_firstname_19_chars
+Time: Sat Dec 05 2026 11:57:09 GMT+0530 (India Standard Time)  |  Response time: 247 ms
+Sent from: Chromium 131 (Playwright 1.49.1) page on https://automationintesting.online, Windows 11, Dell laptop
+
+> POST https://automationintesting.online/api/booking
+> Content-Type: application/json
+
+{"roomid":4,"firstname":"AAAAAAAAAAAAAAAAAAA","lastname":"Mcqaface","depositpaid":false,"bookingdates":{"checkin":"2027-07-01","checkout":"2027-07-03"},"email":"testy@example.test","phone":"07000000001"}
+
+< HTTP 400
+< Content-Type: application/json
+
+{"error":"BAD_REQUEST","errorCode":400,"errorMessage":"Validation failed for argument [0] in public org.springframework.http.ResponseEntity<com.automationintesting.model.db.CreatedBooking> com.automationintesting.api.BookingController.createBooking(com.automationintesting.model.db.Booking) throws java.sql.SQLException: [Field error in object 'booking' on field 'firstname': rejected value [AAAAAAAAAAAAAAAAAAA]; codes [Size.booking.firstname,Size.firstname,Size.java.lang.String,Size]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [booking.firstname,firstname]; arguments []; default message [firstname],18,3]; default message [size must be between 3 and 18]] ","fieldErrors":["size must be between 3 and 18"]}

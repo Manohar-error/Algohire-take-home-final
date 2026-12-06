@@ -1,0 +1,17 @@
+# API-12_create_empty_body
+Time: 2026-12-05T11:50:25+05:30  |  Response time: 833 ms
+
+> POST https://restful-booker.herokuapp.com/booking
+> Accept: application/json
+> Content-Type: application/json
+
+{}
+
+< HTTP 500
+< Content-Type: text/plain; charset=utf-8
+< Content-Length: 21
+< X-Powered-By: Express
+< Etag: W/"15-/6VXivhc2MKdLfIkLcUE47K6aH0"
+< Via: 1.1 heroku-router
+
+Internal Server Error

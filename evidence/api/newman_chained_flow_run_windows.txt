@@ -1,0 +1,85 @@
+Windows 11 rerun on a Dell laptop using PowerShell.
+PowerShell's error-wrapper lines around Node warnings (they echoed the typed command line). Test output is unchanged.
+
+> algohire-qa-automation@1.0.0 test:api
+> node run-api.js
+
+(node:5924) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+
+(Use `node --trace-deprecation ...` to show where the warning was created)
+newman
+
+Restful-booker QA assessment
+
+□ 1 Chained flow (needs credentials)
+└ 01 Get token
+  POST https://restful-booker.herokuapp.com/auth [200 OK, 770B, 773ms]
+  √  status is 200
+  √  content-type is JSON
+  √  token returned (not a Bad credentials reason)
+  √  responds within {{maxResponseMs}} ms
+
+└ 02 Create booking
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 952B, 210ms]
+  √  status is 200
+  √  content-type is JSON
+  √  bookingid is a positive number
+  √  echoed booking matches what we sent
+  √  responds within {{maxResponseMs}} ms
+
+└ 03 Read booking back
+  GET https://restful-booker.herokuapp.com/booking/1757 [200 OK, 923B, 209ms]
+  √  status is 200
+  √  stored record equals created record
+  √  no bookingid inside the GET body (matches docs)
+  √  responds within {{maxResponseMs}} ms
+
+└ 04 Full update with cookie token (PUT)
+  PUT https://restful-booker.herokuapp.com/booking/1757 [200 OK, 930B, 209ms]
+  √  status is 200
+  √  all changed fields are returned updated
+  √  responds within {{maxResponseMs}} ms
+
+└ 05 Partial update (PATCH)
+  PATCH https://restful-booker.herokuapp.com/booking/1757 [200 OK, 931B, 215ms]
+  √  status is 200
+  √  patched fields changed
+  √  untouched fields kept from the PUT
+  √  responds within {{maxResponseMs}} ms
+
+└ 06 Delete booking
+  DELETE https://restful-booker.herokuapp.com/booking/1757 [201 Created, 751B, 208ms]
+  √  status is 201 (docs title says 200, docs example says 201)
+  √  body says Created
+  √  responds within {{maxResponseMs}} ms
+
+└ 07 Confirm it is gone
+  GET https://restful-booker.herokuapp.com/booking/1757 [404 Not Found, 755B, 208ms]
+  √  status is 404
+  √  body is Not Found
+  √  responds within {{maxResponseMs}} ms
+
+└ 08 Deleted id no longer listed
+  GET https://restful-booker.herokuapp.com/booking?firstname=Chain657628P [200 OK, 743B, 207ms]
+  √  status is 200
+  √  deleted booking id not in search results
+
+┌─────────────────────────┬─────────────────────┬────────────────────┐
+│                         │            executed │             failed │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│              iterations │                   1 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│                requests │                   8 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│            test-scripts │                   8 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│      prerequest-scripts │                   1 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│              assertions │                  28 │                  0 │
+├─────────────────────────┴─────────────────────┴────────────────────┤
+│ total run duration: 4.6s                                           │
+├────────────────────────────────────────────────────────────────────┤
+│ total data received: 805B (approx)                                 │
+├────────────────────────────────────────────────────────────────────┤
+│ average response time: 279ms [min: 207ms, max: 773ms, s.d.: 186ms] │
+└────────────────────────────────────────────────────────────────────┘

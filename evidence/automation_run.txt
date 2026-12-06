@@ -1,0 +1,23 @@
+# Playwright run, 2026-12-05 12:12 IST, Chromium 131 / Playwright 1.49.1, Windows 11
+
+Running 3 tests using 3 workers
+
+  ✘  2 [chromium] › tc-nf-03-messages-privacy.spec.js:5:1 › TC-NF-03 message list and message detail require login (2.2s)
+  ✓  3 [chromium] › tc-fn-01-guest-booking.spec.js:5:1 › TC-FN-01 guest books free dates and the room calendar blocks them (2.3s)
+  ✘  1 [chromium] › tc-fn-02-availability-search.spec.js:8:1 › TC-FN-02 search hides a room already booked for part of the range (7.4s)
+
+  3 passed (8.1s)
+
+# Same suite with STRICT=1 (known-bug annotations off) to show each failure is the bug itself
+    Error: message list should need a login
+    Expected: 403
+    Received: 200
+    > 32 |   expect(result.listStatus, 'message list should need a login').toBe(403);
+    test-results/tc-nf-03-messages-privacy--ac0bb-essage-detail-require-login-chromium/test-failed-1.png
+    Error: booked room must not be offered
+    Expected: 0
+    Received: 1
+    > 33 |   await expect(page.locator(`a[href*="/reservation/${roomId}?"]`), 'booked room must not be offered').toHaveCount(0);
+    test-results/tc-fn-02-availability-sear-6a2bd-ooked-for-part-of-the-range-chromium/test-failed-1.png
+  2 failed
+  1 passed (7.9s)

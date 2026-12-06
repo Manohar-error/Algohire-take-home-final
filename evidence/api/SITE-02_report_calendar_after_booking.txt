@@ -1,0 +1,11 @@
+# SITE-02_report_calendar_after_booking
+Time: Sat Dec 05 2026 11:57:05 GMT+0530 (India Standard Time)  |  Response time: 250 ms
+Sent from: Chromium 131 (Playwright 1.49.1) page on https://automationintesting.online, Windows 11, Dell laptop
+
+> GET https://automationintesting.online/api/report/room/4
+> Content-Type: application/json
+
+< HTTP 200
+< Content-Type: application/json
+
+{"report":[{"end":"2027-04-15","start":"2027-04-10","title":"Unavailable"}]}

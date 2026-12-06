@@ -1,0 +1,32 @@
+Windows 11 rerun on a Dell laptop using PowerShell.
+PowerShell's error-wrapper lines around Node warnings (they echoed the typed command line). Test output is unchanged.
+The two "x" lines are the known-bug tests (TC-FN-02, TC-NF-03) failing as expected via test.fail, which Playwright counts as passed.
+
+> algohire-qa-automation@1.0.0 test:ui
+> playwright test
+
+
+Running 3 tests using 3 workers
+
+(node:10384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22216) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20900) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:10384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22216) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20900) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 [chromium] › tc-fn-01-guest-booking.spec.js:5:1 › TC-FN-01 guest books free dates and the room calendar blocks them (10.2s)
+  x  3 [chromium] › tc-nf-03-messages-privacy.spec.js:5:1 › TC-NF-03 message list and message detail require login (10.3s)
+  x  1 [chromium] › tc-fn-02-availability-search.spec.js:8:1 › TC-FN-02 search hides a room already booked for part of the range (14.4s)
+
+  3 passed (16.9s)
+
+To open last HTML report run:
+
+  npx playwright show-report

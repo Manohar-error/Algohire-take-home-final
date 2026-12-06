@@ -1,0 +1,143 @@
+{
+  "navTiming": {
+    "ttfb": 361,
+    "domContentLoaded": 657,
+    "load": 657,
+    "fcp": 0,
+    "transferKB": 288
+  },
+  "axeHome": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "count": 4,
+      "sample": [
+        "small > a:nth-child(1)",
+        "a[href$=\"cookie\"]",
+        "a[href$=\"privacy\"]"
+      ]
+    },
+    {
+      "id": "label",
+      "impact": "critical",
+      "help": "Form elements must have labels",
+      "count": 3,
+      "sample": [
+        "input[value=\"05/12/2026\"]",
+        "input[value=\"06/12/2026\"]",
+        "#description"
+      ]
+    },
+    {
+      "id": "link-name",
+      "impact": "serious",
+      "help": "Links must have discernible text",
+      "count": 3,
+      "sample": [
+        ".btn-sm.btn-outline-light.rounded-circle:nth-child(1)",
+        ".btn-sm.btn-outline-light.rounded-circle:nth-child(2)",
+        ".btn-sm.btn-outline-light.rounded-circle:nth-child(3)"
+      ]
+    }
+  ],
+  "axeReservation": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "help": "Elements must meet minimum color contrast ratio thresholds",
+      "count": 6,
+      "sample": [
+        ".text-decoration-none[href=\"/\"]",
+        ".breadcrumb-item:nth-child(2) > .text-decoration-none[href=\"#\"]",
+        "small > a:nth-child(1)"
+      ]
+    },
+    {
+      "id": "link-name",
+      "impact": "serious",
+      "help": "Links must have discernible text",
+      "count": 3,
+      "sample": [
+        ".btn-sm.btn-outline-light.rounded-circle:nth-child(1)",
+        ".btn-sm.btn-outline-light.rounded-circle:nth-child(2)",
+        ".btn-sm.btn-outline-light.rounded-circle:nth-child(3)"
+      ]
+    }
+  ],
+  "tabOrder": [
+    "A.navbar-brand \"Shady Meadows B&B\"",
+    "A.nav-link \"Rooms\"",
+    "A.nav-link \"Booking\"",
+    "A.nav-link \"Amenities\"",
+    "A.nav-link \"Location\"",
+    "A.nav-link \"Contact\"",
+    "A.nav-link \"Admin\"",
+    "A.btn \"Book Now\"",
+    "INPUT.form-control \"\"",
+    "INPUT.form-control \"\"",
+    "BUTTON.btn \"Check Availability\"",
+    "A.btn \"Book now\"",
+    "A.btn \"Book now\"",
+    "A.btn \"Book now\""
+  ],
+  "contactIds": [
+    ":text",
+    ":text",
+    "name:text",
+    "email:email",
+    "phone:tel",
+    "subject:text",
+    "description:textarea"
+  ],
+  "contactEmptyErrors": [
+    "Message may not be blank\n\nEmail may not be blank\n\nSubject must be between 5 and 100 characters.\n\nMessage must be between 20 and 2000 characters.\n\nSubject may not be blank\n\nName may not be blank\n\nPhone may not be blank\n\nPhone must be between 11 and 21 characters."
+  ],
+  "contactBelowMinErrors": [
+    "Message must be between 20 and 2000 characters.\n\nSubject must be between 5 and 100 characters.\n\nPhone must be between 11 and 21 characters."
+  ],
+  "contactAtMinResult": "Check In\nCheck Out\nCheck Availability",
+  "contactNet": [
+    {
+      "m": "POST",
+      "url": "https://automationintesting.online/ui-api/message",
+      "s": 400,
+      "req": "{\"name\":\"\",\"email\":\"\",\"phone\":\"\",\"subject\":\"\",\"description\":\"\"}",
+      "res": "[\"Message may not be blank\",\"Email may not be blank\",\"Subject must be between 5 and 100 characters.\",\"Message must be between 20 and 2000 characters.\",\"Subject may not be blank\",\"Name may not be blank\",\"Phone may not be blank\",\"Phone must be between 11 and 21 characters.\"]"
+    },
+    {
+      "m": "POST",
+      "url": "https://automationintesting.online/ui-api/message",
+      "s": 400,
+      "req": "{\"name\":\"Testy Mcqaface\",\"email\":\"testy@example.test\",\"phone\":\"0700000000\",\"subject\":\"Abcd\",\"description\":\"xxxxxxxxxxxxxxxxxxx\"}",
+      "res": "[\"Message must be between 20 and 2000 characters.\",\"Subject must be between 5 and 100 characters.\",\"Phone must be between 11 and 21 characters.\"]"
+    },
+    {
+      "m": "POST",
+      "url": "https://automationintesting.online/ui-api/message",
+      "s": 200,
+      "req": "{\"name\":\"Testy Mcqaface\",\"email\":\"testy@example.test\",\"phone\":\"07000000001\",\"subject\":\"Abcde\",\"description\":\"<b>bold?</b> Hello, testing 20+ chars & \\\"quotes\\\" ' ok\"}",
+      "res": "{\"success\":true}"
+    },
+    {
+      "m": "GET",
+      "url": "https://automationintesting.online/api/message",
+      "s": 200,
+      "req": null,
+      "res": "{\"messages\":[{\"id\":1,\"name\":\"James Dean\",\"read\":true,\"subject\":\"Booking enquiry\"},{\"id\":2,\"name\":\"Setup Guestone\",\"read\":true,\"subject\":\"You have a new booking!\"},{\"id\":3,\"name\":\"fgh fgh\",\"read\":false,\"subject\":\"You have a new booking!\"},{\"id\":4,\"name\":\"Testy Mcqaface\",\"read\":false,\"subject\":\"Abcde\"}]}"
+    }
+  ],
+  "messagesNoAuth": "{\"messages\":[{\"id\":1,\"name\":\"James Dean\",\"read\":true,\"subject\":\"Booking enquiry\"},{\"id\":2,\"name\":\"Setup Guestone\",\"read\":true,\"subject\":\"You have a new booking!\"},{\"id\":3,\"name\":\"fgh fgh\",\"read\":false,\"subject\":\"You have a new booking!\"},{\"id\":4,\"name\":\"Testy Mcqaface\",\"read\":false,\"subject\":\"Abcde\"}]}",
+  "doubleClickPosts": [
+    201,
+    409
+  ],
+  "mobileOverflow": {
+    "scrollWidth": 375,
+    "innerWidth": 375
+  },
+  "mobileOverflowReservation": {
+    "scrollWidth": 375,
+    "innerWidth": 375
+  }
+}

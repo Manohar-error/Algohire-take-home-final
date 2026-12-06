@@ -1,0 +1,17 @@
+# API-07_create_checkout_before_checkin
+Time: 2026-12-05T11:50:21+05:30  |  Response time: 846 ms
+
+> POST https://restful-booker.herokuapp.com/booking
+> Accept: application/json
+> Content-Type: application/json
+
+{"firstname": "Testy", "lastname": "Qa-Probe", "totalprice": 150, "depositpaid": true, "bookingdates": {"checkin": "2027-02-10", "checkout": "2027-02-05"}, "additionalneeds": "Breakfast"}
+
+< HTTP 200
+< Content-Type: application/json; charset=utf-8
+< Content-Length: 202
+< X-Powered-By: Express
+< Etag: W/"ca-FypNwAq0WXl2P88bROGYyw3pixg"
+< Via: 1.1 heroku-router
+
+{"bookingid":5124,"booking":{"firstname":"Testy","lastname":"Qa-Probe","totalprice":150,"depositpaid":true,"bookingdates":{"checkin":"2027-02-10","checkout":"2027-02-05"},"additionalneeds":"Breakfast"}}

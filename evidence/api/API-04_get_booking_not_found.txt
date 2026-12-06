@@ -1,0 +1,14 @@
+# API-04_get_booking_not_found
+Time: 2026-12-05T11:50:18+05:30  |  Response time: 816 ms
+
+> GET https://restful-booker.herokuapp.com/booking/999999999
+> Accept: application/json
+
+< HTTP 404
+< Content-Type: text/plain; charset=utf-8
+< Content-Length: 9
+< X-Powered-By: Express
+< Etag: W/"9-0gXL1ngzMqISxa6S1zx3F4wtLyg"
+< Via: 1.1 heroku-router
+
+Not Found

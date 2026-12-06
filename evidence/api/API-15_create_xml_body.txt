@@ -1,0 +1,17 @@
+# API-15_create_xml_body
+Time: 2026-12-05T11:50:38+05:30  |  Response time: 846 ms
+
+> POST https://restful-booker.herokuapp.com/booking
+> Content-Type: text/xml
+> Accept: application/json
+
+<booking><firstname>Xml</firstname><lastname>Probe</lastname><totalprice>120</totalprice><depositpaid>true</depositpaid><bookingdates><checkin>2027-03-01</checkin><checkout>2027-03-03</checkout></bookingdates><additionalneeds>None</additionalneeds></booking>
+
+< HTTP 200
+< Content-Type: application/json; charset=utf-8
+< Content-Length: 192
+< X-Powered-By: Express
+< Etag: W/"c0-oGtVsXV71OlSzMSbg7XH81lgMyE"
+< Via: 1.1 heroku-router
+
+{"bookingid":5272,"booking":{"firstname":"Xml","lastname":"Probe","totalprice":120,"depositpaid":true,"bookingdates":{"checkin":"2027-03-01","checkout":"2027-03-03"},"additionalneeds":"None"}}

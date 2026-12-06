@@ -1,0 +1,17 @@
+# API-08_create_negative_price
+Time: 2026-12-05T11:50:22+05:30  |  Response time: 812 ms
+
+> POST https://restful-booker.herokuapp.com/booking
+> Accept: application/json
+> Content-Type: application/json
+
+{"firstname": "Testy", "lastname": "Qa-Probe", "totalprice": -500, "depositpaid": true, "bookingdates": {"checkin": "2027-01-10", "checkout": "2027-01-12"}, "additionalneeds": "Breakfast"}
+
+< HTTP 200
+< Content-Type: application/json; charset=utf-8
+< Content-Length: 203
+< X-Powered-By: Express
+< Etag: W/"cb-W6MDYQSQKLG7NyXtKRcuNBjOowg"
+< Via: 1.1 heroku-router
+
+{"bookingid":5131,"booking":{"firstname":"Testy","lastname":"Qa-Probe","totalprice":-500,"depositpaid":true,"bookingdates":{"checkin":"2027-01-10","checkout":"2027-01-12"},"additionalneeds":"Breakfast"}}

@@ -1,0 +1,13 @@
+# SITE-15_firstname_18_chars_boundary
+Time: Sat Dec 05 2026 11:57:09 GMT+0530 (India Standard Time)  |  Response time: 265 ms
+Sent from: Chromium 131 (Playwright 1.49.1) page on https://automationintesting.online, Windows 11, Dell laptop
+
+> POST https://automationintesting.online/api/booking
+> Content-Type: application/json
+
+{"roomid":4,"firstname":"BBBBBBBBBBBBBBBBBB","lastname":"Mcqaface","depositpaid":false,"bookingdates":{"checkin":"2027-07-05","checkout":"2027-07-07"},"email":"testy@example.test","phone":"07000000001"}
+
+< HTTP 201
+< Content-Type: application/json
+
+{"booking":{"bookingdates":{"checkin":"2027-07-05","checkout":"2027-07-07"},"bookingid":13,"depositpaid":false,"firstname":"BBBBBBBBBBBBBBBBBB","lastname":"Mcqaface","roomid":4},"bookingid":13}

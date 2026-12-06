@@ -1,0 +1,27 @@
+{
+  "id": "cc708675-783e-4952-ad5f-46566580ffdc",
+  "name": "restful-booker (secrets blank)",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "https://restful-booker.herokuapp.com",
+      "enabled": true
+    },
+    {
+      "key": "username",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "password",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "maxResponseMs",
+      "value": "3000",
+      "enabled": true
+    }
+  ]
+}

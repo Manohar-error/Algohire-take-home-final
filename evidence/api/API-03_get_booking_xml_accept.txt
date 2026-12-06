@@ -1,0 +1,25 @@
+# API-03_get_booking_xml_accept
+Time: 2026-12-05T11:50:18+05:30  |  Response time: 817 ms
+
+> GET https://restful-booker.herokuapp.com/booking/5072
+> Accept: application/xml
+
+< HTTP 200
+< Content-Type: text/html; charset=utf-8
+< Content-Length: 344
+< X-Powered-By: Express
+< Etag: W/"158-A6PaGSwmTtgv1Svvaesr7bq7W64"
+< Via: 1.1 heroku-router
+
+<?xml version='1.0'?>
+<booking>
+    <firstname>Testy</firstname>
+    <lastname>Qa-Probe</lastname>
+    <totalprice>150</totalprice>
+    <depositpaid>true</depositpaid>
+    <bookingdates>
+        <checkin>2027-01-10</checkin>
+        <checkout>2027-01-12</checkout>
+    </bookingdates>
+    <additionalneeds>Breakfast</additionalneeds>
+</booking>

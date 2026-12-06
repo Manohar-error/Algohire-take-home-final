@@ -1,0 +1,13 @@
+# SITE-12_no_email_no_phone
+Time: Sat Dec 05 2026 11:57:08 GMT+0530 (India Standard Time)  |  Response time: 244 ms
+Sent from: Chromium 131 (Playwright 1.49.1) page on https://automationintesting.online, Windows 11, Dell laptop
+
+> POST https://automationintesting.online/api/booking
+> Content-Type: application/json
+
+{"roomid":4,"firstname":"Nocontact","lastname":"Mcqaface","depositpaid":false,"bookingdates":{"checkin":"2027-06-10","checkout":"2027-06-12"}}
+
+< HTTP 201
+< Content-Type: application/json
+
+{"booking":{"bookingdates":{"checkin":"2027-06-10","checkout":"2027-06-12"},"bookingid":11,"depositpaid":false,"firstname":"Nocontact","lastname":"Mcqaface","roomid":4},"bookingid":11}

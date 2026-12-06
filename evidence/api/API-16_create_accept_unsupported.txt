@@ -1,0 +1,17 @@
+# API-16_create_accept_unsupported
+Time: 2026-12-05T11:50:38+05:30  |  Response time: 835 ms
+
+> POST https://restful-booker.herokuapp.com/booking
+> Accept: text/plain
+> Content-Type: application/json
+
+{"firstname": "Testy", "lastname": "Qa-Probe", "totalprice": 150, "depositpaid": true, "bookingdates": {"checkin": "2027-01-10", "checkout": "2027-01-12"}, "additionalneeds": "Breakfast"}
+
+< HTTP 418
+< Content-Type: text/plain; charset=utf-8
+< Content-Length: 12
+< X-Powered-By: Express
+< Etag: W/"c-2UDTmC4hdG5PUA+z8oDkrgejuV8"
+< Via: 1.1 heroku-router
+
+I'm a Teapot

@@ -1,0 +1,13 @@
+# SITE-10_past_dates
+Time: Sat Dec 05 2026 11:57:08 GMT+0530 (India Standard Time)  |  Response time: 233 ms
+Sent from: Chromium 131 (Playwright 1.49.1) page on https://automationintesting.online, Windows 11, Dell laptop
+
+> POST https://automationintesting.online/api/booking
+> Content-Type: application/json
+
+{"roomid":4,"firstname":"Pastdate","lastname":"Mcqaface","depositpaid":false,"bookingdates":{"checkin":"2025-01-10","checkout":"2025-01-12"},"email":"testy@example.test","phone":"07000000001"}
+
+< HTTP 201
+< Content-Type: application/json
+
+{"booking":{"bookingdates":{"checkin":"2025-01-10","checkout":"2025-01-12"},"bookingid":9,"depositpaid":false,"firstname":"Pastdate","lastname":"Mcqaface","roomid":4},"bookingid":9}

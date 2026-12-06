@@ -1,0 +1,14 @@
+# API-13b_filter_checkin_equal_date
+Time: 2026-12-05T11:50:27+05:30  |  Response time: 827 ms
+
+> GET https://restful-booker.herokuapp.com/booking?firstname=Filtercheck&lastname=Probe1796451625&checkin=2027-01-10
+> Accept: application/json
+
+< HTTP 200
+< Content-Type: application/json; charset=utf-8
+< Content-Length: 2
+< X-Powered-By: Express
+< Etag: W/"2-l9Fw4VUO7kr8CvBlt4zaMCqXZ0w"
+< Via: 1.1 heroku-router
+
+[]

@@ -1,0 +1,13 @@
+# SITE-16_bad_email_format
+Time: Sat Dec 05 2026 11:57:09 GMT+0530 (India Standard Time)  |  Response time: 246 ms
+Sent from: Chromium 131 (Playwright 1.49.1) page on https://automationintesting.online, Windows 11, Dell laptop
+
+> POST https://automationintesting.online/api/booking
+> Content-Type: application/json
+
+{"roomid":4,"firstname":"Testy","lastname":"Mcqaface","depositpaid":false,"bookingdates":{"checkin":"2027-07-10","checkout":"2027-07-12"},"email":"not-an-email","phone":"07000000001"}
+
+< HTTP 400
+< Content-Type: application/json
+
+{"error":"BAD_REQUEST","errorCode":400,"errorMessage":"Validation failed for argument [0] in public org.springframework.http.ResponseEntity<com.automationintesting.model.db.CreatedBooking> com.automationintesting.api.BookingController.createBooking(com.automationintesting.model.db.Booking) throws java.sql.SQLException: [Field error in object 'booking' on field 'email': rejected value [not-an-email]; codes [Email.booking.email,Email.email,Email.java.util.Optional,Email]; arguments [org.springframework.context.support.DefaultMessageSourceResolvable: codes [booking.email,email]; arguments []; default message [email],[Ljakarta.validation.constraints.Pattern$Flag;@73548722,.*]; default message [must be a well-formed email address]] ","fieldErrors":["must be a well-formed email address"]}

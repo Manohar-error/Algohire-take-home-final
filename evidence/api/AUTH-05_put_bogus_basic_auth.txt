@@ -1,0 +1,18 @@
+# AUTH-05_put_bogus_basic_auth
+Time: 2026-12-05T11:50:33+05:30  |  Response time: 817 ms
+
+> PUT https://restful-booker.herokuapp.com/booking/5072
+> Accept: application/json
+> Authorization: Basic dGVzdGVyOm5vcGU=
+> Content-Type: application/json
+
+{"firstname": "Testy", "lastname": "Qa-Probe", "totalprice": 150, "depositpaid": true, "bookingdates": {"checkin": "2027-01-10", "checkout": "2027-01-12"}, "additionalneeds": "Breakfast"}
+
+< HTTP 403
+< Content-Type: text/plain; charset=utf-8
+< Content-Length: 9
+< X-Powered-By: Express
+< Etag: W/"9-PatfYBLj4Um1qTm5zrukoLhNyPU"
+< Via: 1.1 heroku-router
+
+Forbidden

@@ -1,0 +1,14 @@
+# AUTH-08_bearer_style_header
+Time: 2026-12-05T11:50:36+05:30  |  Response time: 852 ms
+
+> DELETE https://restful-booker.herokuapp.com/booking/5072
+> Authorization: Bearer abc123notreal
+
+< HTTP 403
+< Content-Type: text/plain; charset=utf-8
+< Content-Length: 9
+< X-Powered-By: Express
+< Etag: W/"9-PatfYBLj4Um1qTm5zrukoLhNyPU"
+< Via: 1.1 heroku-router
+
+Forbidden

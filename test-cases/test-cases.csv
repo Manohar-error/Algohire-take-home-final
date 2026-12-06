@@ -1,0 +1,102 @@
+ID,Area,Title,Preconditions,Steps,Test data,Expected result,Priority,Type,Layer,Result on 05-Dec-2026,Automate first?,Why automate first
+TC-UI-01,Home / rooms,Rooms section shows every room the API returns,At least 4 rooms exist (GET /api/room returns 4+),"1. GET /api/room and note the room count
+2. Open the home page
+3. Count cards in Our Rooms",Live data: 5 rooms on 05-Dec,"Card count equals API room count, or there is a clear 'show more' control",P1,Positive,UI,"FAIL. API 5 rooms, page shows 3 (Single, Double, Suite). See BUG-05",N,
+TC-UI-02,Home / rooms,Empty state when there are no rooms,"GET /api/room returns {""rooms"":[]} (happens during resets)","1. Open home page while the room list is empty
+2. Look at Our Rooms","Seen naturally at 11:46 IST, 05-Dec during a data reset",A friendly message such as 'No rooms available right now' and no broken layout,P3,Edge,UI,"FAIL. Heading and subtitle shown with nothing below, no message. Seen once during a reset (not reproducible on demand), noted in session 1",N,
+TC-UI-03,Responsive,Home page at 375px has no horizontal scroll and readable cards,None,"1. Open home at 375x812 (iPhone size)
+2. Scroll the full page
+3. Compare document width to viewport width","Viewport 375x812, DPR 2","scrollWidth = 375, nav collapses to a menu, cards stack",P2,Positive,UI,PASS. scrollWidth 375. Evidence: TC-UI-03_mobile_home_375.png,N,
+TC-UI-04,Reservation,Reservation calendar opens on the month of the requested dates,Room 1 exists,"1. Open /reservation/1?checkin=2027-08-12&checkout=2027-08-13
+2. Look at the calendar month and the highlighted range","checkin 2027-08-12, checkout 2027-08-13",Calendar shows August 2027 with 12-13 highlighted and booked nights greyed,P2,Positive,UI,FAIL. Calendar shows December 2026 (current month). Price box does use 1 night. See BUG-14,N,
+TC-UI-05,Room details,Room capacity and images match the room type,Rooms of type Single and Family exist,"1. Open a Single room page
+2. Open the Family card under Similar Rooms
+3. Check guest count and image","Room 1 Single, Room 4 Family","Single shows 1 guest, Family shows 4; every card has an image or a placeholder",P3,Positive,UI,FAIL. Every room says 2 guests (Single says 'Max 2 Guests'); Family image broken (alt text shown). See BUG-14,N,
+TC-UI-06,Admin / login,Login page only shows navigation that makes sense for a logged-out user,Not logged in,"1. Open /admin
+2. Look at the top navigation",None,No Logout button before login,P3,Positive,UI,FAIL. Logout button visible on the login page. See BUG-16,N,
+TC-UX-01,Booking form,Empty booking form shows errors tied to each field,"Reservation page open, guest form expanded","1. Click Reserve Now
+2. Leave all fields empty
+3. Click Reserve Now again",All fields empty,"Each empty field is highlighted with its own plain message, e.g. 'Enter your first name'",P2,Negative,UX,"FAIL. 7 raw server strings in one box ('must not be empty' twice, 'size must be between 3 and 18'), none name the field. See BUG-07, S3-04 screenshot",N,
+TC-UX-02,Contact form,"Empty contact form gives clear, ordered errors","Home page, Contact section",1. Click Submit with all fields empty,All empty,"Errors listed in form order, one per field",P3,Negative,UX,PARTIAL. Messages name the field (good) but 8 messages arrive in random order and repeat per field. Evidence: TC-UX-02_contact_empty_submit.png,N,
+TC-UX-03,Booking form,Guest is told clearly when chosen dates are no longer available,Room 1 booked 2027-08-10 to 08-15 by another guest,"1. Open /reservation/1?checkin=2027-08-12&checkout=2027-08-13
+2. Fill valid details
+3. Click Reserve Now","Firstname Testy, Lastname Mcqaface, Email testy@example.test, Phone 07000000001","Message like 'These dates were just booked, please pick others', form data kept",P0,Negative,UX,"FAIL. Whole page replaced by 'This page couldn't load'. Entered data lost. See BUG-02, recording BUG-01_*.mp4",Y,Guest-facing crash on the money path; must never come back
+TC-UX-04,Booking form,Field types help the guest on mobile,"Reservation page, form open","1. Inspect the Email and Phone inputs
+2. On a phone, tap each",None,"Email uses type=email, phone uses type=tel (right keyboard), as the contact form already does",P3,Positive,UX,FAIL. Both are type=text on the booking form; contact form uses email/tel. Inconsistent,N,
+TC-UX-05,Booking confirmation,Confirmation tells the guest what they booked and what happens next,Free dates on room 2,"1. Book room 2 with valid details
+2. Read the confirmation panel","Firstname Testy, Lastname Mcqaface, Email testy@example.test, Phone 07000000001, dates 2027-09-20 to 09-22","Room, dates, total price, a reference number and next steps (email, payment)",P2,Positive,UX,"PARTIAL. Shows dates only. No booking reference, no total, no mention of the £25 + £15 fees charged later. Evidence: TC-NE-05_double_click_reserve.png",N,
+TC-UX-06,Admin / login,Wrong admin password gives a clear message and keeps the username,Not logged in,"1. Enter username admin
+2. Enter a wrong password
+3. Click Login",admin / wrong-pass-123,"Inline 'Username or password is wrong', username kept, password cleared",P2,Negative,UX,"FAIL. 'Invalid credentials' shown and username kept (good), but the wrong password stays in the box and no field is highlighted. Empty login also sends a request (no client check). Evidence: TC-UX-06_wrong_admin_password.png, S2_admin_logged_out_results.json",N,
+TC-FN-01,Booking,Guest can book free dates and the room becomes unavailable for them,Room 2 free on chosen dates,"1. Open /reservation/2 with free dates
+2. Reserve Now, fill valid details, submit
+3. GET /api/report/room/2","Firstname Testy, Lastname Mcqaface, Email testy@example.test, Phone 07000000001, 2027-09-20 to 09-22","201 Created, 'Booking Confirmed' with the same dates, report lists 09-20 to 09-22 as Unavailable",P0,Positive,Functional,"PASS. Evidence: S3-05 screenshot, network log S3_public_booking_network_log.json",Y,Core money flow. Every release must prove a guest can still book
+TC-FN-02,Availability search,Search hides a room booked for any night in the range,Room 1 booked 2027-08-10 to 08-15 (create via POST /api/booking),"1. On home, set Check In 12/08/2027 and Check Out 13/08/2027
+2. Click Check Availability
+3. Look for the Single room",Search 12-13 Aug 2027 inside a 10-15 Aug booking,Room 1 not offered,P0,Negative,Functional,FAIL. Room 1 offered; also offered for 8-12 (partial overlap). Only hidden when search covers the whole booking. See BUG-01,Y,"Highest risk bug found. Deterministic with API setup, so stable to automate"
+TC-FN-03,Booking rules,Two guests cannot book the same room for overlapping nights,Room 4 booked 2027-04-10 to 04-15,"1. POST a booking for room 4, 04-10 to 04-15
+2. POST another for 04-12 to 04-13",Same and inside ranges,Both rejected with 409,P0,Negative,Functional,"PASS. Both 409. Evidence: SITE-04, SITE-05",Y,"Protects against double booking, the most expensive data error (see SQL D01)"
+TC-FN-04,Booking rules,Back-to-back stays: new stay may end on the day another begins,Room 4 booked 2027-04-10 to 04-15,"1. Book 04-15 to 04-17 (starts on checkout day)
+2. Book 04-08 to 04-10 (ends on checkin day)",Adjacent ranges,Both accepted (checkout morning frees the room),P1,Edge,Functional,"FAIL. First 201, second 409. Asymmetric: the night of 04-09 is lost. See BUG-03",N,
+TC-FN-05,Booking rules,Checkout before or equal to checkin is rejected with a clear reason,None,"1. POST booking with checkout 2027-05-05, checkin 2027-05-10
+2. POST with checkin = checkout",Reversed and zero-night,400 with a message about the dates,P1,Negative,Functional,"PARTIAL. Rejected, but with 409 Conflict and an empty body, so the UI cannot explain why. Evidence: SITE-08, SITE-09",N,
+TC-FN-06,Booking rules,Bookings in the past are refused,None,1. POST booking for 2025-01-10 to 2025-01-12,Past dates,"400, dates must be today or later",P2,Negative,Functional,"FAIL. 201 Created, room calendar now blocks Jan 2025. Evidence: SITE-10. See BUG-06",N,
+TC-FN-07,Booking validation,First name length limits 3 to 18 enforced,None,"1. Book with 18-char first name
+2. Book with 19-char first name
+3. Book with 2-char first name",BBBBBBBBBBBBBBBBBB / AAAAAAAAAAAAAAAAAAA / Ab,"18 accepted, 19 and 2 rejected with field message",P2,Edge,Functional,"PASS on limits (18 ok, 19 rejected). The 400 body leaks a Java method signature, see BUG-15. Evidence: SITE-14, SITE-15",N,
+TC-FN-08,Booking validation,Booking for a room that does not exist is rejected,No room 99999,1. POST /api/booking with roomid 99999,roomid 99999,404 or 400,P1,Negative,Functional,FAIL. 201 Created. Same orphan problem as SQL D03. Evidence: SITE-13. See BUG-06,N,
+TC-FN-09,Booking validation,Guest cannot mark their own deposit as paid,None,"1. Capture the site's booking request in DevTools
+2. Replay it with depositpaid true",depositpaid: true,Field ignored or rejected; only payment flow sets it,P1,Negative,Functional,FAIL. 201 with depositpaid true stored. Evidence: SITE-11. See BUG-06,N,
+TC-FN-10,Contact form,Contact message at minimum lengths is accepted and reaches admin,None,"1. Fill name, email, phone (11 digits), subject 5 chars, message 20+ chars
+2. Submit
+3. Check admin Messages","Subject 'Abcde', message with <b> and quotes",Thank-you shown; message listed in admin inbox with text shown literally (no HTML rendering),P1,Positive,Functional,"PASS on submit (200 {success:true}). The new message then appeared in GET /api/message (which should not be public, BUG-04). Evidence: TC-FN-10 screenshot, S1 results",N,
+TC-FN-11,Admin / rooms,Admin can create a room and it appears in the room list,Logged in as admin,"1. Rooms tab
+2. Room number 9xx, type Double, price 120, features WiFi
+3. Create","Room 'QA901', Double, £120",Room listed with same values; GET /api/room includes it,P0,Positive,Functional,Not run yet: needs a logged-in admin session. Access control part checked: POST /api/room without a token returns 403 (S2 results),Y,Admin's main write action; regressions here stop the owner selling rooms
+TC-FN-12,Admin / rooms,Room price validation (1 to 999) on create and edit,Logged in as admin,"1. Create room with price 0
+2. Price 1000
+3. Price blank",0 / 1000 / blank,All rejected with a clear message (API rule @Min(1) @Max(999)),P1,Edge,Functional,Not run yet: needs a logged-in admin session,N,
+TC-FN-13,Admin / bookings,Admin can edit and cancel a guest booking from the room page,Logged in; a booking exists on a room,"1. Open the room
+2. Edit the booking dates
+3. Save
+4. Delete it",Booking created by TC-FN-01,Edit saved and shown; delete removes it and frees the dates on the public calendar,P1,Positive,Functional,Not run yet: needs a logged-in admin session. Access control part checked: booking list and detail return 403 without a token,N,
+TC-FN-14,Admin / messages,Opening a message marks it read and lowers the unread count,Logged in; one unread message,"1. Note the unread badge
+2. Open the message
+3. Close and check badge",Message from TC-FN-10,"Badge decreases by one, message shown as read",P2,Positive,Functional,Not run yet: needs a logged-in admin session. Note: GET /api/message/count is public and returned 25,N,
+TC-NE-01,Booking form,Very long text in name fields is handled cleanly,Form open,"1. Paste 300 characters into Firstname
+2. Submit",'A' x 300,Field limits input or shows a length message; no crash,P2,Edge,Negative/Edge,PASS (rejected with 400) but message is raw. See TC-UX-01,N,
+TC-NE-02,Booking form,Special characters and unicode in names,Form open,"1. Firstname Zoë, Lastname O'Brien-Núñez
+2. Submit
+3. Check admin view",Zoë / O'Brien-Núñez,Accepted and displayed exactly,P2,Edge,Negative/Edge,Not run yet in admin view: needs a logged-in admin session. API side: unicode stored exactly (Restful-booker E01),N,
+TC-NE-03,Contact form,Contact boundaries just below the minimum,None,"1. Subject 4 chars, message 19 chars, phone 10 digits
+2. Submit",Abcd / 19 x 'x' / 0700000000,All three rejected with their own messages,P2,Edge,Negative/Edge,PASS. 3 correct messages. Evidence: TC-NE-03 screenshot,N,
+TC-NE-04,Contact form,HTML in a message is stored and shown as plain text,None,"1. Message '<b>bold?</b> Hello...'
+2. Submit
+3. Open in admin",<b>bold?</b>,"Shown literally, not rendered",P1,Edge,Negative/Edge,"Not run yet in admin view. API side: message with <b> accepted (200 {success:true}), see TC-FN-10",N,
+TC-NE-05,Booking form,Double click on Reserve Now sends one booking,Free dates on room 2,"1. Fill valid details
+2. Double-click Reserve Now
+3. Count POST /booking in DevTools","Firstname Testy, Lastname Mcqaface, Email testy@example.test, Phone 07000000001",Button disabled after first click; one request,P2,Edge,Negative/Edge,"PARTIAL. Two POSTs (201 then 409). Server conflict check saved it, button never disabled. Evidence: TC-NE-05 screenshot",N,
+TC-NE-06,Booking flow,"Interrupted flow: Cancel the guest form, change dates, book again",Reservation page,"1. Reserve Now, type a name
+2. Cancel
+3. Reserve Now again","Firstname Testy, Lastname Mcqaface, Email testy@example.test, Phone 07000000001",Form reopens cleanly; no stale errors,P3,Edge,Negative/Edge,"PASS. Errors cleared and form reopened empty (typed name discarded, acceptable). Evidence: TC-NE-06_cancel_and_reopen.png",N,
+TC-NE-07,Home search,Search with check-out before check-in,Home page,"1. Check In 13/08/2027, Check Out 12/08/2027
+2. Check Availability",Reversed dates,Message asking for valid dates; no search,P3,Negative,Negative/Edge,FAIL. No client check; request sent as checkin=2027-08-13&checkout=2027-08-12 and all rooms shown as available. Evidence: TC-NE-07 screenshot,N,
+TC-IN-01,UI vs API,Booking request sent by the UI matches what the guest entered,DevTools open on Network,"1. Book a room
+2. Inspect POST /ui-api/booking body
+3. Compare with screen","Firstname Testy, Lastname Mcqaface, Email testy@example.test, Phone 07000000001","Same names, dates, room id; no hidden fields the guest did not choose",P1,Positive,Integration,PASS for entered fields. Note: UI always sends depositpaid:false and never sends price; fees shown on screen (£25 + £15) exist only in the browser,N,
+TC-IN-02,Admin to public,Room created in admin appears on the public site,Logged in; 5 rooms exist,"1. Create room QA901 in admin
+2. Open home in a private window",Room QA901,New room card shown to guests,P0,Positive,Integration,Not run yet: needs a logged-in admin session. Expected to fail while BUG-05 exists (only 3 rooms rendered),Y,Proves the two halves of the product stay connected
+TC-IN-03,Public to admin,Booking made on the public site shows in admin and on the report calendar,Logged in in a second window,"1. Book as guest
+2. Refresh admin room page and Report","Firstname Testy, Lastname Mcqaface, Email testy@example.test, Phone 07000000001",Booking visible with the same guest and dates,P1,Positive,Integration,Not run yet: needs a logged-in admin session,N,
+TC-IN-04,Booking to inbox,A public booking creates a 'new booking' message for the owner,None,"1. Book with email and phone
+2. Book again without email/phone via API
+3. Check messages","Firstname Testy, Lastname Mcqaface, Email testy@example.test, Phone 07000000001",Both bookings notify the owner,P2,Edge,Integration,FAIL for no-contact booking: 201 Created but no message (code only notifies when email and phone exist). Evidence: SITE-12 + /api/message list,N,
+TC-NF-01,Accessibility,"Forms have labels, icons have names, contrast passes WCAG AA",None,"1. Run axe-core (WCAG 2 A/AA) on home and reservation
+2. Tab through home",axe-core 4.10,No critical or serious violations; visible focus on every stop,P1,Positive,Non-functional,"FAIL. Critical: 3 unlabeled fields (date inputs, message box). Serious: social icon links with no name, 4-6 low contrast links. See BUG-13",Y,Automated a11y scan is cheap and stops regressions on government-style products
+TC-NF-02,Performance,Home page loads fast enough on desktop broadband,None,"1. Load home with cache cleared
+2. Read Navigation Timing",Chromium 131,"TTFB < 800 ms, DOM ready < 2.5 s",P2,Positive,Non-functional,"PASS. TTFB 361 ms, DOMContentLoaded 657 ms, 288 KB transferred",N,
+TC-NF-03,Security basics,Guest data is not readable without logging in,Not logged in,"1. GET /api/message
+2. GET /api/message/1
+3. GET /api/booking (control)",No cookie,403 on all three,P0,Negative,Non-functional,"FAIL. /api/message and /api/message/1 return 200 with name, email, phone, message. /api/booking correctly 403. See BUG-04",Y,"Privacy leak of guest personal data; one request to check, must never regress"
+TC-NF-04,Security basics,Error responses do not leak internals,None,"1. POST an invalid booking
+2. Read the error body",19-char first name,Short user-safe message,P2,Negative,Non-functional,FAIL. Body includes Java class and method signature. See BUG-15,N,

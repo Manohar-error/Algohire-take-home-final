@@ -1,0 +1,17 @@
+# API-10_create_invalid_dates
+Time: 2026-12-05T11:50:23+05:30  |  Response time: 844 ms
+
+> POST https://restful-booker.herokuapp.com/booking
+> Accept: application/json
+> Content-Type: application/json
+
+{"firstname": "Testy", "lastname": "Qa-Probe", "totalprice": 150, "depositpaid": true, "bookingdates": {"checkin": "2027-13-45", "checkout": "not-a-date"}, "additionalneeds": "Breakfast"}
+
+< HTTP 200
+< Content-Type: application/json; charset=utf-8
+< Content-Length: 202
+< X-Powered-By: Express
+< Etag: W/"ca-rv+EuStOr/YJwsqYwCDGn9jk98E"
+< Via: 1.1 heroku-router
+
+{"bookingid":5144,"booking":{"firstname":"Testy","lastname":"Qa-Probe","totalprice":150,"depositpaid":true,"bookingdates":{"checkin":"0NaN-aN-aN","checkout":"0NaN-aN-aN"},"additionalneeds":"Breakfast"}}

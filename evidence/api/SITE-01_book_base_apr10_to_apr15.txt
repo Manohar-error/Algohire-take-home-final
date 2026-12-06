@@ -1,0 +1,13 @@
+# SITE-01_book_base_apr10_to_apr15
+Time: Sat Dec 05 2026 11:57:04 GMT+0530 (India Standard Time)  |  Response time: 366 ms
+Sent from: Chromium 131 (Playwright 1.49.1) page on https://automationintesting.online, Windows 11, Dell laptop
+
+> POST https://automationintesting.online/api/booking
+> Content-Type: application/json
+
+{"roomid":4,"firstname":"Testy","lastname":"Mcqaface","depositpaid":false,"bookingdates":{"checkin":"2027-04-10","checkout":"2027-04-15"},"email":"testy@example.test","phone":"07000000001"}
+
+< HTTP 201
+< Content-Type: application/json
+
+{"booking":{"bookingdates":{"checkin":"2027-04-10","checkout":"2027-04-15"},"bookingid":7,"depositpaid":false,"firstname":"Testy","lastname":"Mcqaface","roomid":4},"bookingid":7}

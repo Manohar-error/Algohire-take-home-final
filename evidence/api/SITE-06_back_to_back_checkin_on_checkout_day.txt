@@ -1,0 +1,13 @@
+# SITE-06_back_to_back_checkin_on_checkout_day
+Time: Sat Dec 05 2026 11:57:06 GMT+0530 (India Standard Time)  |  Response time: 250 ms
+Sent from: Chromium 131 (Playwright 1.49.1) page on https://automationintesting.online, Windows 11, Dell laptop
+
+> POST https://automationintesting.online/api/booking
+> Content-Type: application/json
+
+{"roomid":4,"firstname":"Adjacent","lastname":"Mcqaface","depositpaid":false,"bookingdates":{"checkin":"2027-04-15","checkout":"2027-04-17"},"email":"testy@example.test","phone":"07000000001"}
+
+< HTTP 201
+< Content-Type: application/json
+
+{"booking":{"bookingdates":{"checkin":"2027-04-15","checkout":"2027-04-17"},"bookingid":8,"depositpaid":false,"firstname":"Adjacent","lastname":"Mcqaface","roomid":4},"bookingid":8}
